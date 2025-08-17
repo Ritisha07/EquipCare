@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+</head>
+<body>
+    <h1>Pay with eSewa</h1>
+    <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
+        {% for key, value in form_fields.items() %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+        <button type="submit">Pay with eSewa</button>
+    </form>
+</body>
+</html>

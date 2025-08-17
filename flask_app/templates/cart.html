@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block body %}
+<div class="container mx-auto my-10 px-4">
+  <h2 class="text-3xl font-bold mb-6 text-center text-indigo-700">🛒 Your Shopping Cart</h2>
+
+  {% if cart_items %}
+  <div class="overflow-x-auto">
+    <table class="min-w-full bg-white rounded-lg shadow-lg overflow-hidden">
+      <thead class="bg-indigo-600 text-white">
+        <tr>
+          <th class="py-3 px-6 text-left">Image</th>
+          <th class="py-3 px-6 text-left">Product</th>
+          <th class="py-3 px-6 text-center">Quantity</th>
+          <th class="py-3 px-6 text-center">Price</th>
+          <th class="py-3 px-6 text-center">Subtotal</th>
+          <th class="py-3 px-6 text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart_items %}
+        <tr class="border-b hover:bg-gray-50">
+          <td class="py-4 px-6 font-semibold flex items-center gap-4">
+              <img src="{{ url_for('static', filename=item.product.image) }}" alt="{{ item.product.name }}" class="w-12 h-12 object-cover rounded-md" />
+
+          </td>
+
+          <td class="py-4 px-6 font-semibold">{{ item.product.name }}</td>
+          <td class="py-4 px-6 text-center">
+            <form action="{{ url_for('update_quantity', product_id=item.product.id) }}" method="POST" class="flex justify-center items-center space-x-2">
+              <button type="submit" name="action" value="decrease" class="bg-red-200 hover:bg-red-300 text-red-800 font-bold py-1 px-2 rounded">-</button>
+              <span class="px-2">{{ item.quantity }}</span>
+              <button type="submit" name="action" value="increase" class="bg-green-200 hover:bg-green-300 text-green-800 font-bold py-1 px-2 rounded">+</button>
+            </form>
+          </td>
+          <td class="py-4 px-6 text-center">Rs {{ '%.2f' % item.product.price }}</td>
+          <td class="py-4 px-6 text-center">Rs {{ '%.2f' % item.subtotal }}</td>
+          <td class="py-4 px-6 text-center">
+            <form action="{{ url_for('remove_from_cart', product_id=item.product.id) }}" method="POST">
+              <button type="submit" class="bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded text-sm">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <!-- esewa-->
+
+  <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+    <h4 class="text-xl font-semibold text-gray-800">
+      Total: <span class="text-indigo-600 font-bold">Rs {{ "%.2f"|format(total) }}</span>
+
+      <!--<span class="text-indigo-600 font-bold">Rs {{ '%.2f' % total }}</span>-->
+    </h4>
+    <form id="checkout-form" method="POST" action="{{ url_for('cart') }}" class="flex flex-col md:flex-row items-center gap-4">
+      <div id="payment-options" class="hidden w-full md:w-auto">
+        <label for="payment_method" class="block text-sm font-medium text-gray-700">Choose Payment Method</label>
+        <select name="payment_method" id="payment_method" required class="mt-1 block w-full border-gray-300 rounded shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">-- Select Payment Method --</option>
+          <option value="cash">Cash in Hand</option>
+          <option value="esewa">Pay with eSewa</option>
+        </select>
+      </div>
+
+      <div id="button-group" class="flex gap-4">
+        <button type="button" id="proceed-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded shadow">
+          Proceed to Checkout
+        </button>
+        <button type="submit" id="final-submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded shadow hidden">
+          Confirm Payment
+        </button>
+      </div>
+    </form>
+
+</div>
+
+  <!-- <form id="checkout-form" method="POST" action="{{ url_for('cart') }}" class="flex flex-col md:flex-row items-center gap-4">
+      
+      <div id="payment-options" class="hidden">
+        <label for="payment_method" class="block text-sm font-medium text-gray-700">Choose Payment Method</label>
+        <select name="payment_method" id="payment_method" required class="mt-1 block w-full border-gray-300 rounded shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="">-- Select Payment Method --</option>
+          <option value="cash">Cash in Hand</option>
+          <option value="esewa">Pay with eSewa</option>
+        </select>
+      </div>
+
+     
+      <div id="button-group" class="flex gap-4">
+        <button type="button" id="proceed-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded shadow">
+          Proceed to Checkout
+        </button>
+        <button type="submit" id="final-submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded shadow hidden">
+          Confirm Payment
+        </button>
+      </div>
+    </form>-->
+  
+      {% else %}
+      <p class="text-center text-gray-600 text-lg mt-10">Your cart is currently empty. 🛒</p>
+    {% endif %}
+  </div>
+  <script>
+    const proceedBtn = document.getElementById('proceed-btn');
+    const confirmBtn = document.getElementById('final-submit');
+    const paymentOptions = document.getElementById('payment-options');
+    const checkoutForm = document.getElementById('checkout-form');
+    const paymentMethodSelect = document.getElementById('payment_method');
+
+    proceedBtn.addEventListener('click', function () {
+        paymentOptions.classList.remove('hidden');
+        proceedBtn.classList.add('hidden');
+        confirmBtn.classList.remove('hidden');
+    });
+
+    // The form action is now static and always points to `cart` route
+    checkoutForm.addEventListener('submit', function (e) {
+        if (!paymentMethodSelect.value) {
+            e.preventDefault();
+            alert("Please select a payment method.");
+        }
+    });
+</script>  
+
+  {% endblock %}

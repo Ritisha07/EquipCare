@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}PumpCare Maintenance{% endblock %}</title> {# Updated title #}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Swiper CSS for scrolling images -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    cextend: {
+                colors: {
+                    'primary-main': '#7C3AED',
+                    'primary-dark': '#5B21B6',
+                    'secondary-main': '#F97316',
+                    'secondary-dark': '#EA580C',
+                    'success-main': '#10B981',
+                    'success-dark': '#059669',
+                    'danger-main': '#EF4444',
+                    'danger-light': '#FECACA',
+                    'warning-main': '#F59E0B',
+                    'info-main': '#3B82F6',
+                    'neutral-light': '#F3F4F6',
+                    'neutral-medium': '#9CA3AF',
+                    'neutral-dark': '#374151',
+                },
+                }
+                Dark gray, for main text
+                    },
+                    fontFamily: {
+                        sans: ['"DM Sans"', 'sans-serif'], // A clean, modern sans-serif
+                        heading: ['"Montserrat"', 'sans-serif'], // Bold and impactful for headings
+                    },
+                    keyframes: {
+                        // Custom keyframe for subtle pulsing effect
+                        'pulse-light': {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.1' },
+                            '50%': { transform: 'scale(1.02)', opacity: '0.2' }, // Reduced scale for subtlety
+                        },
+                    },
+                    animation: {
+                        'pulse-light': 'pulse-light 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                
+            }
+        }
+    </script>
+    {# Updated Google Fonts for new font families #}
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        body {
+            /* Changed background gradient to use new trendy colors */
+            background: linear-gradient(to bottom right, #fefce8, #f5f3ff); /* Very light yellow to very light purple */
+            background-attachment: fixed;
+            font-family: 'DM Sans', sans-serif;
+            color: theme('colors.neutral-dark'); /* Ensure default text color is from new palette */
+        }
+        /* Custom scrollbar for elements that need it (e.g., prediction result list) */
+        .scrollable-result::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .scrollable-result::-webkit-scrollbar-track {
+            background-color: theme('colors.neutral-light'); /* Lighter track */
+            border-radius: 10px;
+        }
+        .scrollable-result::-webkit-scrollbar-thumb {
+            background-color: theme('colors.primary-main'); /* Thumb color from new palette */
+            border-radius: 10px;
+            border: 2px solid theme('colors.neutral-extralight'); /* Padding around the thumb */
+        }
+        .scrollable-result::-webkit-scrollbar-thumb:hover {
+            background-color: theme('colors.primary-dark');
+        }
+    </style>
+
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow-lg py-4 px-6 sticky top-0 z-50 transition-all duration-300 ease-in-out">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="/" class="text-3xl font-extrabold text-primary-main flex items-center gap-3 font-heading transform hover:scale-105 transition-transform duration-200">
+               {#<i class="fas fa-industry text-primary-dark text-4xl"></i>#}
+                PumpCare
+            </a>
+            <div class="flex items-center space-x-6">
+                <a href="/" class="text-neutral-dark hover:text-primary-main text-lg font-medium transition duration-200">
+                    <i class="fas fa-home mr-1"></i> Home
+                </a>
+                <a href="/cart" class="text-neutral-dark hover:text-primary-main text-lg font-medium transition duration-200">
+                    <i class="fas fa-shopping-cart mr-1"></i> Cart
+                </a>
+                <a href="/load_data" class="text-neutral-dark hover:text-primary-main text-lg font-medium transition duration-200">
+                    <i class="fas fa-chart-line mr-1"></i> Predict
+                </a>
+                {% if session.user %}
+                    <span class="text-neutral-dark text-lg font-medium ml-4 flex items-center">
+                        <i class="fas fa-user-circle mr-2 text-primary-main"></i> Welcome, <strong class="ml-1 text-primary-main">{{ session.username }}</strong>!
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="bg-yellow-400 text-black px-5 py-2 rounded-full font-semibold shadow-md
+                                hover:bg-yellow-500 transition duration-200 transform hover:-translate-y-0.5">
+                        Logout <i class="fas fa-sign-out-alt ml-2 text-black"></i>
+                    </a>
+
+                {% else %}
+                <a href="{{ url_for('login') }}" class="bg-primary-main text-black px-5 py-2 rounded-full font-semibold shadow-md
+                            hover:bg-primary-dark transition duration-200 transform hover:-translate-y-0.5">
+                    Login <i class="fas fa-sign-in-alt ml-2 text-primary-main"></i>
+                </a>
+                <a href="{{ url_for('register') }}" class="bg-transparent border-2 border-primary-main text-primary-main px-5 py-2 rounded-full font-semibold
+                            hover:bg-primary-light hover:border-primary-dark transition duration-200 transform hover:-translate-y-0.5">
+                    Register <i class="fas fa-user-plus ml-2 text-primary-main"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg text-sm mb-4 shadow-lg flash-message flex items-center justify-between
+                                {% if category == 'success' %} bg-success-light text-success-main border border-success-main
+                                {% elif category == 'danger' %} bg-danger-light text-danger-main border border-danger-main
+                                {% elif category == 'warning' %} bg-secondary-light text-secondary-main border border-secondary-main
+                                {% else %} bg-info-light text-info-main border border-info-main
+                                {% endif %}">
+                        <div class="flex items-center">
+                            <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-times-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} mr-3 text-lg {% if category == 'success' %}text-success-main{% elif category == 'danger' %}text-danger-main{% elif category == 'warning' %}text-secondary-main{% else %}text-info-main{% endif %}"></i>
+                            <div>{{ message }}</div>
+                        </div>
+                        <button type="button" class="ml-4 text-gray-500 hover:text-gray-700 focus:outline-none transition-colors duration-200" onclick="this.closest('.flash-message').style.display='none';" aria-label="Close">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    <script>
+        setTimeout(function () {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function (msg) {
+                msg.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateY(-10px)'; // Add a subtle slide up effect
+                setTimeout(() => msg.remove(), 500);
+            });
+        }, 4000); // Increased duration to 4 seconds for better readability
+    </script>
+
+
+    <main class="flex-grow {% block main_class %}{% endblock %}">
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="bg-neutral-dark text-neutral-extralight text-center py-6 mt-auto text-lg font-light shadow-inner">
+        <div class="container mx-auto">
+            &copy; 2025 PumpCare Maintenance. All rights reserved.
+            <p class="text-sm mt-2 opacity-80">Designed with efficiency.</p>
+        </div>
+    </footer>
+    <!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    const swiper = new Swiper('.swiper', {
+        loop: true,
+        autoplay: {
+            delay: 3500,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        effect: 'fade',
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - PumpCare{% endblock %}
+
+{# Apply custom background to main content area for this page only #}
+{% block main_class %}
+    bg-gradient-to-br from-blue-50 to-purple-50 via-pink-50 min-h-screen flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8
+{% endblock %}
+
+{% block body %}
+{# Flash messages and their script are now handled in layout.html, so removed from here #}
+
+<div class="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md border border-gray-100 transform transition-transform duration-500 ease-in-out hover:scale-[1.01]">
+    <div class="text-center mb-8">
+        <i class="fas fa-lock text-primary-main text-5xl mb-4"></i> {# Modern icon #}
+        <h2 class="text-4xl font-extrabold text-gray-800 mb-2 font-heading">Welcome Back!</h2>
+        <p class="text-gray-500 text-base">Sign in to your account to continue.</p>
+    </div>
+
+    <form method="POST" class="space-y-6">
+        <div>
+    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+    <div class="relative">
+        <input type="email" id="email" name="email" required autocomplete="email" value="{{ email or '' }}"
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-3 focus:ring-primary-light focus:border-primary-main
+                text-lg transition duration-300 ease-in-out placeholder-gray-400 text-gray-800"
+               placeholder="your-email@example.com">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <i class="fas fa-envelope text-gray-400"></i> <!-- envelope icon for email -->
+        </div>
+    </div>
+</div>
+
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <div class="relative">
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                       class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-3 focus:ring-primary-light focus:border-primary-main
+                              text-lg transition duration-300 ease-in-out placeholder-gray-400 text-gray-800"
+                       placeholder="••••••••">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-key text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        {# Optional: Remember Me checkbox or Forgot Password link #}
+       <div class="flex items-center justify-between text-sm">
+           <!-- <label class="flex items-center text-gray-600 cursor-pointer">
+                <input type="checkbox" class="form-checkbox h-4 w-4 text-primary-main rounded border-gray-300 focus:ring-primary-main">
+                <span class="ml-2">Remember me</span>
+            </label>-->
+            <!--<a href="#" class="font-medium text-primary-main hover:text-primary-dark hover:underline transition duration-200">Forgot Password?</a>-->
+        </div> 
+
+        <button type="submit"
+            class="w-full bg-primary-main hover:bg-primary-dark text-black font-semibold py-3 px-4 rounded-xl shadow-lg
+                   transition duration-300 ease-in-out transform hover:-translate-y-1 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-primary-light focus:ring-offset-2">
+            Login <i class="fas fa-sign-in-alt ml-2"></i>
+        </button>
+
+        <p class="text-center text-sm mt-6 text-gray-600">
+            Don’t have an account? <a href="/register" class="text-primary-main hover:text-primary-dark font-semibold hover:underline transition duration-200">Register here</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}Predict - PumpCare{% endblock %}
+
+{% block main_class %}
+bg-gradient-to-br from-gray-200 via-slate-300 to-gray-100 min-h-screen flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8
+{% endblock %}
+
+
+{% block body %}
+{# Flash messages are now handled in layout.html and will display above this content #}
+
+<div class="bg-gray-100 rounded-3xl shadow-2xl p-8 sm:p-10 border border-gray-300 transform transition-transform duration-500 ease-in-out hover:scale-[1.005]">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-700 text-white rounded-t-2xl py-5 px-8 -mx-8 -mt-8 mb-10 shadow-lg flex items-center justify-center gap-4">
+        <i class="fas fa-chart-bar text-4xl opacity-90"></i>
+        <div>
+            <h4 class="text-4xl font-extrabold text-center tracking-tight font-heading">Single Data Point Prediction</h4>
+            <p class="text-center text-sm opacity-90 mt-1 text-indigo-700">Enter sensor values within recommended ranges for a quick forecast</p>
+        </div>
+    </div>
+
+    <form autocomplete="off" action="/predict" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+        {% set sensors = [
+            {'id': 'sensor_00', 'label': 'Sensor 00 (Vibration)', 'range': '[0.0 - 5.0]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': 'e.g. 1.5', 'icon': 'fa-wave-square'},
+            {'id': 'sensor_04', 'label': 'Sensor 04 (Temperature)', 'range': '[20°C - 100°C]', 'type': 'number', 'step': '0.1', 'min': '20', 'max': '100', 'placeholder': 'e.g. 63', 'icon': 'fa-thermometer-half'},
+            {'id': 'sensor_06', 'label': 'Sensor 06 (Pressure)', 'range': '[0 - 200 PSI]', 'type': 'number', 'step': '1', 'min': '0', 'max': '200', 'placeholder': 'e.g. 120', 'icon': 'fa-wind'},
+            {'id': 'sensor_07', 'label': 'Sensor 07 (Flow Rate)', 'range': '[0 - 100 L/min]', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '100', 'placeholder': 'e.g. 45.6', 'icon': 'fa-water'},
+            {'id': 'sensor_08', 'label': 'Sensor 08 (Sound Intensity)', 'range': '[30 - 90 dB]', 'type': 'number', 'step': '0.1', 'min': '30', 'max': '90', 'placeholder': 'e.g. 63', 'icon': 'fa-volume-up'},
+            {'id': 'sensor_09', 'label': 'Sensor 09 (Motor Current)', 'range': '[0 - 15 A]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '15', 'placeholder': 'e.g. 7.3', 'icon': 'fa-bolt'},
+            {'id': 'sensor_10', 'label': 'Sensor 10 (Position Sensor)', 'range': '[0 - 180 °]', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '180', 'placeholder': 'e.g. 90', 'icon': 'fa-compass'},
+            {'id': 'sensor_11', 'label': 'Sensor 11 (Oil Quality)', 'range': '[0 - 100 %]', 'type': 'number', 'step': '1', 'min': '0', 'max': '100', 'placeholder': 'e.g. 75', 'icon': 'fa-oil-can'},
+            {'id': 'sensor_12', 'label': 'Sensor 12 (Add. Vibration)', 'range': '[0.0 - 5.0]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': 'e.g. 1.2', 'icon': 'fa-vial'}
+        ] %}
+
+        {% for sensor in sensors %}
+        <div>
+            <label for="{{ sensor.id }}" class="block text-sm font-medium text-gray-700 mb-2">{{ sensor.label }} <span class="text-gray-400 text-xs">{{ sensor.range }}</span></label>
+            <div class="relative">
+                <input type="{{ sensor.type }}" step="{{ sensor.step }}" min="{{ sensor.min }}" max="{{ sensor.max }}"
+                    class="w-full pl-10 pr-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500
+                        text-lg placeholder-gray-400 text-gray-900 transition duration-300 ease-in-out"
+                    id="{{ sensor.id }}" name="{{ sensor.id }}" placeholder="{{ sensor.placeholder }}" required>
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas {{ sensor.icon }} text-indigo-500"></i>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="lg:col-span-3 flex justify-center mt-6">
+            <button type="submit" class="bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-bold py-3.5 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-indigo-400 focus:ring-opacity-70 text-xl transform hover:-translate-y-1">
+                <i class="fas fa-chart-line mr-3"></i> Predict Pump Status
+            </button>
+        </div>
+    </form>
+
+    {% if prediction %}
+    <div class="mt-10 pt-8 border-t-2 border-gray-300">
+        <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border-2
+                    {% if prediction.failure %} border-red-300 bg-red-50 text-red-700 {% else %} border-green-300 bg-green-50 text-green-700 {% endif %}
+                    relative overflow-hidden">
+            {# Animated background waves for visual flair #}
+            <div class="absolute inset-0 bg-opacity-20 {% if prediction.failure %}bg-red-200{% else %}bg-green-200{% endif %} opacity-10 animate-pulse-light rounded-2xl"></div>
+
+            <div class="relative z-10">
+                {% if prediction.failure %}
+                <h4 class="text-4xl font-extrabold text-red-600 mb-4 flex items-center gap-3">
+                    <i class="fas fa-exclamation-triangle text-5xl"></i> Pump at Risk! <span class="text-red-800 ml-2">({{ prediction.probability }}%)</span>
+                </h4>
+                <p class="text-xl font-semibold text-red-500 mb-4">Immediate attention recommended.</p>
+                <h5 class="text-2xl font-bold text-red-600 mb-3">Top Risk Contributors:</h5>
+                <ul class="list-disc list-inside space-y-2 text-lg text-red-600 max-h-60 overflow-y-auto scrollable-result pr-4">
+                    {% for sensor, detail in prediction.risk_contributors.items() %}
+                    <li class="flex items-center">
+                        <span class="mr-2 {% if detail.level == 'High' %}text-red-600{% elif detail.level == 'Moderate' %}text-yellow-600{% else %}text-gray-500{% endif %}">
+                            <i class="fas fa-dot-circle"></i>
+                        </span>
+                        <span class="font-medium">{{ detail.label }}: <strong class="text-red-800">{{ detail.value }}</strong> &mdash;
+                        <span class="font-bold {% if detail.level == 'High' %}text-red-700{% elif detail.level == 'Moderate' %}text-yellow-700{% else %}text-gray-600{% endif %}">
+                        {{ detail.level }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <h4 class="text-4xl font-extrabold text-green-600 mb-4 flex items-center gap-3">
+                    <i class="fas fa-check-circle text-5xl"></i> Pump Healthy! <span class="text-green-800 ml-2">({{ prediction.probability }}%)</span>
+                </h4>
+                <p class="text-xl font-semibold text-green-600">Great news! Your pump is operating within optimal parameters.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if prediction.recommendations %}
+        <div class="text-center mt-6">
+            <a href="{{ url_for('index') }}#recommended-products-section" class="inline-flex items-center bg-indigo-600 hover:bg-indigo-800 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-lg focus:outline-none focus:ring-4 focus:ring-indigo-400">
+                <i class="fas fa-wrench mr-3"></i> View Recommended Products
+            </a>
+        </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+
+
+    {# Batch Recommendations via CSV Upload Card #}
+
+</div>
+{% endblock %}

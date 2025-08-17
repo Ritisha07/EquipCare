@@ -1,0 +1,15 @@
+{
+  "name": "pump-predictive-maintenance",
+  "version": "1.0.0",
+  "description": "<p align=\"center\" width=\"100%\">\r   <img alt=\"Demo GIF\" src=\"demo/demo.gif\">\r </p>",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tailwindcss": "^4.1.11"
+  }
+}

@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+      <div class="card shadow-lg border-0 rounded-lg">
+        <div class="card-header bg-primary text-white text-center py-4">
+          <h4 class="mb-0">Single Data Point Prediction</h4>
+        </div>
+        <div class="card-body p-5">
+          <form method="POST" action="/predict">
+            <div class="form-row">
+              {% for sensor in ["sensor_00", "sensor_04", "sensor_06", "sensor_07", "sensor_08", "sensor_09", "sensor_10", "sensor_11", "sensor_12"] %}
+              <div class="form-group col-md-4">
+                <label for="{{ sensor }}">{{ sensor.replace('_', ' ').title() }}</label>
+                <input type="text" class="form-control" name="{{ sensor }}" placeholder="{{ sensor }}">
+              </div>
+              {% endfor %}
+            </div>
+            
+            <div class="text-center">
+              <button type="submit" class="btn btn-success btn-lg px-5 py-2 mt-3">Predict</button>
+            </div>
+          </form>
+
+          <!-- Prediction Output -->
+          {% if prediction %}
+          <div class="mt-4 p-3 border rounded bg-light" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+            {% if prediction.failure %}
+              <div style="color: red; font-weight: bold; font-size: 1.25rem;">🔴 Risk Contributors:</div>
+              <ul style="margin-left: 1rem; margin-top: 0.5rem; list-style-type: disc;">
+                {% for sensor, details in prediction.risk_contributors.items() %}
+                  <li style="margin-bottom: 0.3rem;">
+                    {{ sensor }} ({{ details.label }}: {{ details.value }}) →
+                    <span style="color: {% if details.level == 'High' %}red{% else %}orange{% endif %}; font-weight: 600;">
+                      {{ details.level }}
+                    </span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div style="color: green; font-weight: bold; font-size: 1.25rem;">
+                🟢 Pump Healthy ({{ prediction.probability }}% probability)
+              </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Multi File Upload -->
+      <div class="card shadow-lg border-0 rounded-lg mt-5">
+        <div class="card-header bg-secondary text-white text-center py-4">
+          <h4 class="mb-0">Multiple Data Points Prediction</h4>
+        </div>
+        <div class="card-body text-center">
+          <form method="POST" action="/multi_predict" enctype="multipart/form-data" class="mb-3">
+            <input type="file" name="test_file" class="form-control mb-3">
+            <button type="submit" class="btn btn-primary px-4">Predict CSV</button>
+          </form>
+          <form method="POST" action="/download">
+            <button type="submit" class="btn btn-outline-primary px-4">Download Results</button>
+          </form>
+        </div>
+      </div>
+
+      {% if message %}
+      <div class="alert alert-{{ type }} alert-dismissible fade show mt-4" role="alert">
+        {{ message }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
