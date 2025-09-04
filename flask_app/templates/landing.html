@@ -83,44 +83,110 @@
                     </p>
                 </div>
             {% endif %}
+
         </div>
     </div>
-
-    <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading" id="all-products-section">
-        <i class="fas fa-box text-warning-main mr-4 text-5xl"></i> Products
+    {% if cf_products and cart_items %}
+<div class="mb-16">
+    <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading">
+        <i class="fas fa-users text-warning-main mr-4 text-5xl"></i>
+        Recommended (Similar Users)
     </h3>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="product-list">
-        {% for product in products %}
-            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden
-                        border border-neutral-light transform hover:scale-[1.03] flex flex-col product-item">
-                <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center" alt="{{ product.name }}">
-                <div class="p-5 text-center flex-grow flex flex-col justify-between">
-                    <div>
-                        <h5 class="text-xl font-bold text-neutral-dark mb-2 line-clamp-2">{{ product.name }}</h5>
-                        <p class="text-sm text-neutral-medium mb-3 line-clamp-2">{{ product.description }}</p>
-                    </div>
-                    <div>
-                        <p class="text-2xl font-extrabold text-success-main mb-4">Rs {{ '%.2f' % product.price }}</p>
-                        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                            <button type="submit" class="w-full py-2.5 px-5 bg-primary-main text-black font-medium rounded-lg shadow-md
-                                   hover:bg-primary-dark transition duration-300 ease-in-out transform hover:-translate-y-1 inline-flex items-center justify-center">
-                                <i class="fas fa-plus mr-2"></i> Add to Cart
-                            </button>
-                        </form>
-                    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for product in cf_products %}
+        <div class="bg-white rounded-2xl shadow-xl border border-neutral-light overflow-hidden 
+                    transform hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+            
+            <!-- Product Image -->
+            <img src="{{ url_for('static', filename=product.image) }}" 
+                 alt="{{ product.name }}" 
+                 class="w-full h-56 object-cover object-center">
+
+            <!-- Product Info -->
+            <div class="p-6 flex flex-col justify-between flex-grow text-center">
+                <div>
+                    <h5 class="text-2xl font-bold text-neutral-dark mb-2 line-clamp-2">
+                        {{ product.name }}
+                    </h5>
+                    <p class="text-base text-neutral-medium mb-4 line-clamp-3">
+                        {{ product.description }}
+                    </p>
+                </div>
+
+                <!-- Price & Add to Cart -->
+                <div>
+                    <p class="text-3xl font-extrabold text-success-main mb-4">
+                        Rs {{ '%.2f' % product.price }}
+                    </p>
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                        <button type="submit" 
+                                class="w-full py-3 px-6 bg-success-main text-black font-semibold rounded-lg shadow-md
+                                       hover:bg-success-dark transition duration-300 ease-in-out transform hover:-translate-y-1
+                                       inline-flex items-center justify-center space-x-2">
+                            <i class="fas fa-cart-plus"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </form>
                 </div>
             </div>
-        {% else %}
-            <div class="col-span-full">
-                <p class="text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
-                    <i class="fas fa-info-circle text-2xl"></i> No products found in the catalog.
-                </p>
-            </div>
+        </div>
         {% endfor %}
     </div>
-    <div id="no-products-message" class="hidden col-span-full text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
-    <i class="fas fa-info-circle text-2xl"></i> No such product available.
-    </div>
+</div>
+{% endif %}
+
+
+
+    <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading" id="all-products-section">
+    <i class="fas fa-box text-warning-main mr-4 text-5xl"></i> Products
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="product-list">
+            {% for product in products %}
+                <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden
+                            border border-neutral-light transform hover:scale-[1.03] flex flex-col product-item">
+                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center" alt="{{ product.name }}">
+                    
+                    <div class="p-5 text-center flex-grow flex flex-col justify-between">
+                        <div>
+                            <h5 class="text-xl font-bold text-neutral-dark mb-2 line-clamp-2">{{ product.name }}</h5>
+                            <p class="text-sm text-neutral-medium mb-3 line-clamp-2">{{ product.description }}</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-success-main mb-4">Rs {{ '%.2f' % product.price }}</p>
+                            
+                            <!-- Add to Cart Button -->
+                            <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                <button type="submit" class="w-full py-2.5 px-5 bg-primary-main text-black font-medium rounded-lg shadow-md
+                                    hover:bg-primary-dark transition duration-300 ease-in-out transform hover:-translate-y-1 inline-flex items-center justify-center">
+                                    <i class="fas fa-plus mr-2"></i> Add to Cart
+                                </button>
+                            </form>
+
+                            <!-- View Details Button -->
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}"
+                                class="w-full inline-block py-2.5 px-5 bg-gray-200 text-black font-medium rounded-lg shadow-md
+                                        hover:bg-gray-300 transition duration-300 ease-in-out transform hover:-translate-y-1
+                                        text-center mt-2">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-span-full">
+                    <p class="text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
+                        <i class="fas fa-info-circle text-2xl"></i> No products found in the catalog.
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div id="no-products-message" class="hidden col-span-full text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
+            <i class="fas fa-info-circle text-2xl"></i> No such product available.
+        </div>
+
 </div>   
 
 <script>
