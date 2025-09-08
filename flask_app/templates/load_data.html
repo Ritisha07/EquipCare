@@ -1,78 +1,139 @@
 {% extends "layout.html" %}
 
-{% block title %}Predict - PumpCare{% endblock %}
+{% block title %}AI Prediction - EquipCare{% endblock %}
 
 {% block main_class %}
-bg-gradient-to-br from-gray-200 via-slate-300 to-gray-100 min-h-screen flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8
+    min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden
 {% endblock %}
 
-
 {% block body %}
-{# Flash messages are now handled in layout.html and will display above this content #}
+    <!-- Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-20 left-10 w-32 h-32 bg-primary-400/10 rounded-full blur-2xl animate-float"></div>
+        <div class="absolute bottom-20 right-10 w-40 h-40 bg-success-400/10 rounded-full blur-2xl animate-float" style="animation-delay: -3s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-accent-400/5 rounded-full blur-3xl animate-pulse-slow"></div>
+    </div>
 
-<div class="bg-gray-100 rounded-3xl shadow-2xl p-8 sm:p-10 border border-gray-300 transform transition-transform duration-500 ease-in-out hover:scale-[1.005]">
-    <div class="bg-gradient-to-r from-indigo-600 to-purple-700 text-white rounded-t-2xl py-5 px-8 -mx-8 -mt-8 mb-10 shadow-lg flex items-center justify-center gap-4">
-        <i class="fas fa-chart-bar text-4xl opacity-90"></i>
-        <div>
-            <h4 class="text-4xl font-extrabold text-center tracking-tight font-heading">Single Data Point Prediction</h4>
-            <p class="text-center text-sm opacity-90 mt-1 text-indigo-700">Enter sensor values within recommended ranges for a quick forecast</p>
+    <div class="relative z-10 max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center space-x-3 glass px-6 py-3 rounded-full mb-6 animate-fade-in">
+                <div class="w-3 h-3 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full animate-pulse"></div>
+                <span class="text-sm font-semibold text-neutral-700 uppercase tracking-wide">AI-Powered Analysis</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-display font-black text-neutral-800 mb-6 animate-fade-in-up">
+                <span class="gradient-text">Pump Health</span> Prediction
+            </h1>
+            <p class="text-xl text-neutral-600 max-w-3xl mx-auto leading-relaxed animate-fade-in-up" style="animation-delay: 0.2s;">
+                Enter your pump's sensor readings to get an instant AI-powered health assessment and personalized maintenance recommendations.
+            </p>
         </div>
-    </div>
-    <div class="mb-8">
-        <label for="pump_type" class="block text-sm font-medium text-gray-700 mb-2">Pump Type</label>
-        <select id="pump_type" name="pump_type" onchange="updateModels()" class="w-full p-3 border rounded-xl mb-4">
-            <option value="">Select Pump Type</option>
-            <option value="Centrifugal">Centrifugal</option>
-            <option value="Submersible">Submersible</option>
-            <option value="Reciprocating">Reciprocating</option>
-            <option value="Gear">Gear</option>
-            <option value="Diaphragm">Diaphragm</option>
-            <option value="Peristaltic">Peristaltic</option>
-            <option value="Slurry">Slurry</option>
-            <option value="Hydraulic">Hydraulic</option>
-        </select>
 
-        <label for="pump_model" class="block text-sm font-medium text-gray-700 mb-2">Pump Model</label>
-        <select id="pump_model" name="pump_model" class="w-full p-3 border rounded-xl mb-4">
-            <option value="">Select Pump Model</option>
-        </select>
-    </div>
-   
-    <form autocomplete="off" action="/predict" method="POST" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-        {% set sensors = [
-            {'id': 'sensor_00', 'label': 'Sensor 00 (Vibration)', 'range': '[0.0 - 5.0]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': 'e.g. 1.5', 'icon': 'fa-wave-square'},
-            {'id': 'sensor_04', 'label': 'Sensor 04 (Temperature)', 'range': '[20°C - 100°C]', 'type': 'number', 'step': '0.1', 'min': '20', 'max': '100', 'placeholder': 'e.g. 63', 'icon': 'fa-thermometer-half'},
-            {'id': 'sensor_06', 'label': 'Sensor 06 (Pressure)', 'range': '[0 - 200 PSI]', 'type': 'number', 'step': '1', 'min': '0', 'max': '200', 'placeholder': 'e.g. 120', 'icon': 'fa-wind'},
-            {'id': 'sensor_07', 'label': 'Sensor 07 (Flow Rate)', 'range': '[0 - 100 L/min]', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '100', 'placeholder': 'e.g. 45.6', 'icon': 'fa-water'},
-            {'id': 'sensor_08', 'label': 'Sensor 08 (Sound Intensity)', 'range': '[30 - 90 dB]', 'type': 'number', 'step': '0.1', 'min': '30', 'max': '90', 'placeholder': 'e.g. 63', 'icon': 'fa-volume-up'},
-            {'id': 'sensor_09', 'label': 'Sensor 09 (Motor Current)', 'range': '[0 - 15 A]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '15', 'placeholder': 'e.g. 7.3', 'icon': 'fa-bolt'},
-            {'id': 'sensor_10', 'label': 'Sensor 10 (Position Sensor)', 'range': '[0 - 180 °]', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '180', 'placeholder': 'e.g. 90', 'icon': 'fa-compass'},
-            {'id': 'sensor_11', 'label': 'Sensor 11 (Oil Quality)', 'range': '[0 - 100 %]', 'type': 'number', 'step': '1', 'min': '0', 'max': '100', 'placeholder': 'e.g. 75', 'icon': 'fa-oil-can'},
-            {'id': 'sensor_12', 'label': 'Sensor 12 (Add. Vibration)', 'range': '[0.0 - 5.0]', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': 'e.g. 1.2', 'icon': 'fa-vial'}
-        ] %}
-        
+        <!-- Prediction Form -->
+        <div class="glass p-8 md:p-12 rounded-3xl shadow-2xl hover-lift animate-fade-in-up" style="animation-delay: 0.4s;">
+            <!-- Pump Selection -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-neutral-800 mb-6 flex items-center">
+                    <i class="fas fa-cog text-primary-500 mr-3"></i>
+                    Equipment Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="pump_type" class="block text-sm font-semibold text-neutral-700">Pump Type</label>
+                        <div class="relative">
+                            <select id="pump_type" name="pump_type" onchange="updateModels()" class="w-full px-4 py-4 glass border-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-neutral-800 appearance-none cursor-pointer">
+                                <option value="">Select Pump Type</option>
+                                <option value="Centrifugal">Centrifugal</option>
+                                <option value="Submersible">Submersible</option>
+                                <option value="Reciprocating">Reciprocating</option>
+                                <option value="Gear">Gear</option>
+                                <option value="Diaphragm">Diaphragm</option>
+                                <option value="Peristaltic">Peristaltic</option>
+                                <option value="Slurry">Slurry</option>
+                                <option value="Hydraulic">Hydraulic</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <i class="fas fa-chevron-down text-neutral-400"></i>
+                            </div>
+                        </div>
+                    </div>
 
-        {% for sensor in sensors %}
-        <div>
-            <label for="{{ sensor.id }}" class="block text-sm font-medium text-gray-700 mb-2">{{ sensor.label }} <span class="text-gray-400 text-xs">{{ sensor.range }}</span></label>
-            <div class="relative">
-                <input type="{{ sensor.type }}" step="{{ sensor.step }}" min="{{ sensor.min }}" max="{{ sensor.max }}"
-                    class="w-full pl-10 pr-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500
-                        text-lg placeholder-gray-400 text-gray-900 transition duration-300 ease-in-out"
-                    id="{{ sensor.id }}" name="{{ sensor.id }}" placeholder="{{ sensor.placeholder }}" required>
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class="fas {{ sensor.icon }} text-indigo-500"></i>
+                    <div class="space-y-2">
+                        <label for="pump_model" class="block text-sm font-semibold text-neutral-700">Pump Model</label>
+                        <div class="relative">
+                            <select id="pump_model" name="pump_model" class="w-full px-4 py-4 glass border-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-neutral-800 appearance-none cursor-pointer">
+                                <option value="">Select Pump Model</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                <i class="fas fa-chevron-down text-neutral-400"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        {% endfor %}
+            <!-- Sensor Inputs -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-neutral-800 mb-6 flex items-center">
+                    <i class="fas fa-microchip text-success-500 mr-3"></i>
+                    Sensor Readings
+                </h3>
+                <p class="text-neutral-600 mb-8 bg-primary-50/50 p-4 rounded-xl border-l-4 border-primary-500">
+                    <i class="fas fa-info-circle text-primary-500 mr-2"></i>
+                    Enter the current readings from your pump's sensors. Our AI will analyze these values to predict potential failures and recommend preventive actions.
+                </p>
+   
+                <form autocomplete="off" action="/predict" method="POST" class="space-y-8">
+                    {% set sensors = [
+                        {'id': 'sensor_00', 'label': 'Vibration Sensor', 'unit': 'mm/s', 'range': '0.0 - 5.0', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': '1.5', 'icon': 'fa-wave-square', 'color': 'primary'},
+                        {'id': 'sensor_04', 'label': 'Temperature Sensor', 'unit': '°C', 'range': '20 - 100', 'type': 'number', 'step': '0.1', 'min': '20', 'max': '100', 'placeholder': '63', 'icon': 'fa-thermometer-half', 'color': 'danger'},
+                        {'id': 'sensor_06', 'label': 'Pressure Sensor', 'unit': 'PSI', 'range': '0 - 200', 'type': 'number', 'step': '1', 'min': '0', 'max': '200', 'placeholder': '120', 'icon': 'fa-tachometer-alt', 'color': 'accent'},
+                        {'id': 'sensor_07', 'label': 'Flow Rate Sensor', 'unit': 'L/min', 'range': '0 - 100', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '100', 'placeholder': '45.6', 'icon': 'fa-water', 'color': 'primary'},
+                        {'id': 'sensor_08', 'label': 'Sound Intensity', 'unit': 'dB', 'range': '30 - 90', 'type': 'number', 'step': '0.1', 'min': '30', 'max': '90', 'placeholder': '63', 'icon': 'fa-volume-up', 'color': 'secondary'},
+                        {'id': 'sensor_09', 'label': 'Motor Current', 'unit': 'A', 'range': '0 - 15', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '15', 'placeholder': '7.3', 'icon': 'fa-bolt', 'color': 'secondary'},
+                        {'id': 'sensor_10', 'label': 'Position Sensor', 'unit': '°', 'range': '0 - 180', 'type': 'number', 'step': '0.1', 'min': '0', 'max': '180', 'placeholder': '90', 'icon': 'fa-compass', 'color': 'accent'},
+                        {'id': 'sensor_11', 'label': 'Oil Quality', 'unit': '%', 'range': '0 - 100', 'type': 'number', 'step': '1', 'min': '0', 'max': '100', 'placeholder': '75', 'icon': 'fa-oil-can', 'color': 'success'},
+                        {'id': 'sensor_12', 'label': 'Additional Vibration', 'unit': 'mm/s', 'range': '0.0 - 5.0', 'type': 'number', 'step': '0.01', 'min': '0', 'max': '5', 'placeholder': '1.2', 'icon': 'fa-wave-square', 'color': 'primary'}
+                    ] %}
 
-        <div class="lg:col-span-3 flex justify-center mt-6">
-            <button type="submit" class="bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-bold py-3.5 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-indigo-400 focus:ring-opacity-70 text-xl transform hover:-translate-y-1">
-                <i class="fas fa-chart-line mr-3"></i> Predict Pump Status
-            </button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {% for sensor in sensors %}
+                            <div class="space-y-3">
+                                <label for="{{ sensor.id }}" class="block text-sm font-semibold text-neutral-700 flex items-center justify-between">
+                                    <span class="flex items-center">
+                                        <i class="fas {{ sensor.icon }} text-{{ sensor.color }}-500 mr-2"></i>
+                                        {{ sensor.label }}
+                                    </span>
+                                    <span class="text-xs text-neutral-500 font-normal">{{ sensor.range }} {{ sensor.unit }}</span>
+                                </label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <i class="fas {{ sensor.icon }} text-neutral-400 group-focus-within:text-{{ sensor.color }}-500 transition-colors duration-200"></i>
+                                    </div>
+                                    <input type="{{ sensor.type }}" step="{{ sensor.step }}" min="{{ sensor.min }}" max="{{ sensor.max }}"
+                                           class="w-full pl-12 pr-6 py-4 glass border-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-{{ sensor.color }}-500 text-neutral-800 placeholder-neutral-500 transition-all duration-300 hover:bg-white/40"
+                                           id="{{ sensor.id }}" name="{{ sensor.id }}" placeholder="{{ sensor.placeholder }}" required>
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                        <span class="text-sm text-neutral-400">{{ sensor.unit }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-center mt-12">
+                        <button type="submit" class="group bg-gradient-to-r from-primary-500 via-accent-500 to-success-500 hover:from-primary-600 hover:via-accent-600 hover:to-success-600 text-white font-bold py-4 px-12 rounded-2xl shadow-xl hover-lift transition-all duration-300 pulse-glow text-lg">
+                            <span class="flex items-center space-x-3">
+                                <i class="fas fa-brain group-hover:animate-bounce-x"></i>
+                                <span>Analyze Pump Health</span>
+                                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </form>
+    </div>
 
     <!--
     {% if prediction %}

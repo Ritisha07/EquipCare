@@ -1,193 +1,320 @@
 {% extends "layout.html" %}
 
-{% block title %}Home | PumpCare{% endblock %}
+{% block title %}Home | EquipCare{% endblock %}
 
 {% block main_class %}
-    bg-gradient-to-br from-neutral-light via-blue-50 to-primary-main/10
+    min-h-screen
 {% endblock %}
 
 {% block body %}
-    <section class="relative overflow-hidden pt-20 pb-24 text-center bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 text-white shadow-xl">
-    <div class="absolute inset-0 opacity-10 animate-pulse-light bg-primary-main"></div>
-
-    <div class="relative z-10 container mx-auto px-6">
-        <h1 class="text-6xl md:text-7xl font-extrabold font-heading leading-tight mb-6 animate-fade-in-up text-white drop-shadow-lg">
-        Predict Failures Before They Happen — Smart Maintenance for Smarter Pumps
-        </h1>
-
-        <p class="text-xl md:text-2xl font-light mb-10 max-w-3xl mx-auto opacity-95 animate-fade-in text-gray-100">
-        Unlock the future of industrial efficiency with advanced pump predictive maintenance.
-        Ensure uptime, reduce costs, and optimize performance.
-        </p>
-
-        <div class="flex flex-col sm:flex-row justify-center gap-6 animate-fade-in-up delay-200">
-        <a href="/load_data" class="bg-yellow-500 hover:bg-yellow-600 text-black px-10 py-4 rounded-full font-bold text-lg shadow-lg
-            transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 inline-flex items-center group">
-            <i class="fas fa-chart-line mr-3 group-hover:animate-bounce-h"></i> Get a Prediction
-        </a>
-
-        <a href="#all-products-section" class="bg-white hover:bg-gray-200 text-purple-700 px-10 py-4 rounded-full font-bold text-lg shadow-lg
-            transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 inline-flex items-center group">
-            <i class="fas fa-box-open mr-3 group-hover:animate-bounce-h"></i> Explore Products
-        </a>
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- Animated Background -->
+        <div class="absolute inset-0 animated-gradient opacity-20"></div>
+        
+        <!-- Floating Elements -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute top-20 left-10 w-20 h-20 bg-silver-400/20 rounded-full blur-xl animate-float"></div>
+            <div class="absolute top-40 right-20 w-32 h-32 bg-neutral-400/20 rounded-full blur-xl animate-float" style="animation-delay: -2s;"></div>
+            <div class="absolute bottom-20 left-20 w-24 h-24 bg-silver-500/20 rounded-full blur-xl animate-float" style="animation-delay: -4s;"></div>
+            <div class="absolute bottom-40 right-10 w-16 h-16 bg-neutral-500/20 rounded-full blur-xl animate-float" style="animation-delay: -1s;"></div>
         </div>
-    </div>
-    </section>
-
-
-<div class="container mx-auto mt-16 mb-20 p-8 md:p-12 bg-white rounded-3xl shadow-2xl max-w-6xl border border-neutral-light">
-
-    <div class="flex flex-col sm:flex-row gap-4 mb-14 p-2 bg-neutral-extralight rounded-full shadow-inner">
-        <input type="text" id="searchBox" placeholder="Search products..."
-               class="flex-1 p-4 pl-6 border-0 bg-transparent rounded-full focus:outline-none focus:ring-4 focus:ring-primary-light focus:border-primary-main text-lg transition duration-300 ease-in-out placeholder-neutral-medium text-neutral-dark">
-        <button onclick="searchProducts()" class="px-8 py-3 bg-primary-main text-black font-semibold rounded-full shadow-lg
-                 hover:bg-primary-dark focus:outline-none focus:ring-4 focus:ring-primary-light
-                 transition duration-300 ease-in-out transform hover:-translate-y-1 inline-flex items-center">
-            <i class="fas fa-search mr-2 text-black"></i> Search
-        </button>
-
-    </div>
-
-    <div id="recommended-products-section"
-         class="{% if recommended_products %}block{% else %}hidden{% endif %} mb-16" >
-        <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading">
-            <i class="fas fa-tools text-warning-main mr-4 text-5xl"></i> Recommended for You
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {% if recommended_products %}
-                {% for product in recommended_products %}
-                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden
-                                border border-neutral-light transform hover:scale-[1.03] flex flex-col product-item">
-                        <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-56 object-cover object-center" alt="{{ product.name }}">
-                        <div class="p-6 text-center flex-grow flex flex-col justify-between">
-                            <div>
-                                <h5 class="text-2xl font-bold text-neutral-dark mb-2 line-clamp-2">{{ product.name }}</h5>
-                                <p class="text-base text-neutral-medium mb-4 line-clamp-3">{{ product.description }}</p>
-                            </div>
-                            <div>
-                                <p class="text-3xl font-extrabold text-success-main mb-4">Rs {{ '%.2f' % product.price }}</p>
-                                <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                                    <button type="submit" class="w-full py-3 px-6 bg-success-main text-black font-semibold rounded-lg shadow-md
-                                           hover:bg-success-dark transition duration-300 ease-in-out transform hover:-translate-y-1 inline-flex items-center justify-center">
-                                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <div class="col-span-full">
-                    <p class="text-danger-main text-center font-medium p-6 bg-danger-light rounded-xl border border-danger-main flex items-center justify-center gap-3 shadow-sm">
-                        <i class="fas fa-exclamation-circle text-2xl"></i> Recommended products are not available in the system.
-                    </p>
-                </div>
-            {% endif %}
-
-        </div>
-    </div>
-    {% if cf_products and cart_items %}
-<div class="mb-16">
-    <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading">
-        <i class="fas fa-users text-warning-main mr-4 text-5xl"></i>
-        Recommended (Similar Users)
-    </h3>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {% for product in cf_products %}
-        <div class="bg-white rounded-2xl shadow-xl border border-neutral-light overflow-hidden 
-                    transform hover:scale-105 hover:shadow-2xl transition-all duration-300 flex flex-col">
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+            <!-- Badge -->
+            <div class="inline-flex items-center space-x-2 glass px-4 py-2 rounded-full mb-8 animate-fade-in">
+                <div class="w-2 h-2 bg-success-500 rounded-full animate-pulse"></div>
+                <span class="text-sm font-medium text-neutral-700">AI-Powered Predictive Maintenance</span>
+            </div>
             
-            <!-- Product Image -->
-            <img src="{{ url_for('static', filename=product.image) }}" 
-                 alt="{{ product.name }}" 
-                 class="w-full h-56 object-cover object-center">
-
-            <!-- Product Info -->
-            <div class="p-6 flex flex-col justify-between flex-grow text-center">
-                <div>
-                    <h5 class="text-2xl font-bold text-neutral-dark mb-2 line-clamp-2">
-                        {{ product.name }}
-                    </h5>
-                    <p class="text-base text-neutral-medium mb-4 line-clamp-3">
-                        {{ product.description }}
-                    </p>
+            <!-- Main Heading -->
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-black leading-tight mb-8 animate-fade-in-up">
+                <span class="gradient-text">Predict Failures</span><br>
+                <span class="text-neutral-800">Before They Happen</span>
+            </h1>
+            
+            <!-- Subheading -->
+            <p class="text-xl md:text-2xl text-neutral-600 mb-12 max-w-4xl mx-auto leading-relaxed animate-fade-in-up" style="animation-delay: 0.2s;">
+                Transform your industrial operations with AI-powered pump maintenance. 
+                <span class="font-semibold text-primary-600">Reduce downtime by 80%</span>, 
+                <span class="font-semibold text-success-600">cut maintenance costs</span>, and 
+                <span class="font-semibold text-accent-600">optimize performance</span> with intelligent predictions.
+            </p>
+            
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-6 mb-16 animate-fade-in-up" style="animation-delay: 0.4s;">
+                <a href="/load_data" class="group bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover-lift transition-all duration-300 inline-flex items-center justify-center space-x-3 pulse-glow">
+                    <i class="fas fa-brain text-xl group-hover:animate-bounce-x"></i>
+                    <span>Start Prediction</span>
+                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
+                </a>
+                
+                <a href="#features-section" class="group glass hover:bg-white/40 text-neutral-700 px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover-lift transition-all duration-300 inline-flex items-center justify-center space-x-3">
+                    <i class="fas fa-play-circle text-xl group-hover:animate-bounce-x"></i>
+                    <span>See How It Works</span>
+                </a>
+            </div>
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-fade-in-up" style="animation-delay: 0.6s;">
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">99.2%</div>
+                    <div class="text-neutral-600 font-medium">Accuracy Rate</div>
                 </div>
-
-                <!-- Price & Add to Cart -->
-                <div>
-                    <p class="text-3xl font-extrabold text-success-main mb-4">
-                        Rs {{ '%.2f' % product.price }}
-                    </p>
-                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                        <button type="submit" 
-                                class="w-full py-3 px-6 bg-success-main text-black font-semibold rounded-lg shadow-md
-                                       hover:bg-success-dark transition duration-300 ease-in-out transform hover:-translate-y-1
-                                       inline-flex items-center justify-center space-x-2">
-                            <i class="fas fa-cart-plus"></i>
-                            <span>Add to Cart</span>
-                        </button>
-                    </form>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">80%</div>
+                    <div class="text-neutral-600 font-medium">Less Downtime</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">$50K+</div>
+                    <div class="text-neutral-600 font-medium">Avg. Savings</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">24/7</div>
+                    <div class="text-neutral-600 font-medium">Monitoring</div>
                 </div>
             </div>
         </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+    </section>
 
-
-
-    <h3 class="text-4xl font-bold mb-8 text-primary-main flex items-center tracking-tight font-heading" id="all-products-section">
-    <i class="fas fa-box text-warning-main mr-4 text-5xl"></i> Products
-        </h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="product-list">
-            {% for product in products %}
-                <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden
-                            border border-neutral-light transform hover:scale-[1.03] flex flex-col product-item">
-                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center" alt="{{ product.name }}">
-                    
-                    <div class="p-5 text-center flex-grow flex flex-col justify-between">
-                        <div>
-                            <h5 class="text-xl font-bold text-neutral-dark mb-2 line-clamp-2">{{ product.name }}</h5>
-                            <p class="text-sm text-neutral-medium mb-3 line-clamp-2">{{ product.description }}</p>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-extrabold text-success-main mb-4">Rs {{ '%.2f' % product.price }}</p>
-                            
-                            <!-- Add to Cart Button -->
-                            <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                                <button type="submit" class="w-full py-2.5 px-5 bg-primary-main text-black font-medium rounded-lg shadow-md
-                                    hover:bg-primary-dark transition duration-300 ease-in-out transform hover:-translate-y-1 inline-flex items-center justify-center">
-                                    <i class="fas fa-plus mr-2"></i> Add to Cart
-                                </button>
-                            </form>
-
-                            <!-- View Details Button -->
-                            <a href="{{ url_for('product_detail', product_id=product.id) }}"
-                                class="w-full inline-block py-2.5 px-5 bg-gray-200 text-black font-medium rounded-lg shadow-md
-                                        hover:bg-gray-300 transition duration-300 ease-in-out transform hover:-translate-y-1
-                                        text-center mt-2">
-                                View Details
-                            </a>
-                        </div>
+    <!-- Features Section -->
+    <section id="features-section" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-800 mb-6">
+                    Why Choose <span class="gradient-text">EquipCare</span>?
+                </h2>
+                <p class="text-xl text-neutral-600 max-w-3xl mx-auto">
+                    Our advanced AI algorithms analyze sensor data in real-time to predict equipment failures with unprecedented accuracy.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass p-8 rounded-3xl hover-lift group">
+                    <div class="w-16 h-16 bg-gradient-to-r from-silver-500 to-silver-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-brain text-white text-2xl"></i>
                     </div>
-                </div>
-            {% else %}
-                <div class="col-span-full">
-                    <p class="text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
-                        <i class="fas fa-info-circle text-2xl"></i> No products found in the catalog.
+                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">AI-Powered Analysis</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Machine learning algorithms trained on thousands of pump operations to detect anomalies and predict failures before they occur.
                     </p>
                 </div>
-            {% endfor %}
+                
+                <div class="glass p-8 rounded-3xl hover-lift group">
+                    <div class="w-16 h-16 bg-gradient-to-r from-neutral-500 to-neutral-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-clock text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">Real-Time Monitoring</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Continuous monitoring of 9+ sensor parameters including vibration, temperature, pressure, and flow rate for comprehensive analysis.
+                    </p>
+                </div>
+                
+                <div class="glass p-8 rounded-3xl hover-lift group">
+                    <div class="w-16 h-16 bg-gradient-to-r from-silver-600 to-silver-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-tools text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">Smart Recommendations</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Get personalized maintenance recommendations and access to the exact parts you need through our integrated marketplace.
+                    </p>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div id="no-products-message" class="hidden col-span-full text-neutral-medium text-center font-medium p-6 bg-neutral-light rounded-xl border border-neutral-light flex items-center justify-center gap-3 shadow-sm">
-            <i class="fas fa-info-circle text-2xl"></i> No such product available.
+    <!-- Products Section -->
+    <section class="py-24 bg-neutral-50/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Search Bar -->
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-800 mb-6">
+                    Maintenance <span class="gradient-text">Solutions</span>
+                </h2>
+                <p class="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
+                    Browse our comprehensive catalog of pump parts and maintenance solutions, intelligently recommended based on your equipment needs.
+                </p>
+                
+                <div class="max-w-2xl mx-auto">
+                    <div class="relative glass rounded-2xl p-2">
+                        <input type="text" id="searchBox" placeholder="Search for parts, components, or solutions..."
+                               class="w-full px-6 py-4 bg-transparent border-0 rounded-xl focus:outline-none text-lg placeholder-neutral-500 text-neutral-800">
+                        <button onclick="searchProducts()" class="absolute right-2 top-2 bottom-2 px-6 bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center space-x-2">
+                            <i class="fas fa-search"></i>
+                            <span class="hidden sm:inline">Search</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommended Products -->
+            <div id="recommended-products-section" class="{% if recommended_products %}block{% else %}hidden{% endif %} mb-20">
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center space-x-3 glass px-6 py-3 rounded-full mb-6">
+                        <div class="w-3 h-3 bg-gradient-to-r from-secondary-500 to-secondary-600 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-semibold text-neutral-700 uppercase tracking-wide">Personalized for You</span>
+                    </div>
+                    <h3 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-4">
+                        <span class="gradient-text">Recommended</span> Solutions
+                    </h3>
+                    <p class="text-lg text-neutral-600">Based on your equipment analysis and maintenance history</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% if recommended_products %}
+                        {% for product in recommended_products %}
+                            <div class="glass rounded-3xl overflow-hidden hover-lift group product-item relative">
+                                <!-- Priority Badge -->
+                                <div class="absolute top-4 left-4 z-10 bg-gradient-to-r from-secondary-500 to-secondary-600 text-white px-3 py-1 rounded-full text-xs font-bold">
+                                    PRIORITY
+                                </div>
+                                
+                                <div class="aspect-w-16 aspect-h-12">
+                                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                                </div>
+                                
+                                <div class="p-6">
+                                    <h5 class="text-xl font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
+                                    <p class="text-neutral-600 mb-4 line-clamp-2">{{ product.description }}</p>
+                                    
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="text-2xl font-black gradient-text">Rs {{ '%.2f' % product.price }}</div>
+                                        <div class="flex items-center space-x-1 text-secondary-500">
+                                            <i class="fas fa-star text-sm"></i>
+                                            <i class="fas fa-star text-sm"></i>
+                                            <i class="fas fa-star text-sm"></i>
+                                            <i class="fas fa-star text-sm"></i>
+                                            <i class="fas fa-star text-sm"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                        <button type="submit" class="w-full bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center justify-center space-x-2 group">
+                                            <i class="fas fa-cart-plus group-hover:animate-bounce-x"></i>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-span-full">
+                            <div class="glass p-8 rounded-3xl text-center">
+                                <i class="fas fa-search text-4xl text-neutral-400 mb-4"></i>
+                                <p class="text-neutral-600 font-medium">No personalized recommendations available yet. Complete a pump analysis to get tailored suggestions!</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Collaborative Filtering Products -->
+            {% if cf_products and cart_items %}
+                <div class="mb-20">
+                    <div class="text-center mb-12">
+                        <div class="inline-flex items-center space-x-3 glass px-6 py-3 rounded-full mb-6">
+                            <div class="w-3 h-3 bg-gradient-to-r from-accent-500 to-accent-600 rounded-full animate-pulse"></div>
+                            <span class="text-sm font-semibold text-neutral-700 uppercase tracking-wide">Community Picks</span>
+                        </div>
+                        <h3 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-4">
+                            <span class="gradient-text">Similar Users</span> Also Bought
+                        </h3>
+                        <p class="text-lg text-neutral-600">Discover what other professionals with similar needs are purchasing</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {% for product in cf_products %}
+                            <div class="glass rounded-3xl overflow-hidden hover-lift group product-item relative">
+                                <!-- Community Badge -->
+                                <div class="absolute top-4 left-4 z-10 bg-gradient-to-r from-accent-500 to-accent-600 text-white px-3 py-1 rounded-full text-xs font-bold">
+                                    POPULAR
+                                </div>
+                                
+                                <div class="aspect-w-16 aspect-h-12">
+                                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                                </div>
+                                
+                                <div class="p-6">
+                                    <h5 class="text-xl font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
+                                    <p class="text-neutral-600 mb-4 line-clamp-2">{{ product.description }}</p>
+                                    
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="text-2xl font-black gradient-text">Rs {{ '%.2f' % product.price }}</div>
+                                        <div class="flex items-center space-x-1 text-accent-500">
+                                            <i class="fas fa-users text-sm"></i>
+                                            <span class="text-xs font-medium">Community Choice</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                        <button type="submit" class="w-full bg-gradient-to-r from-neutral-500 to-neutral-600 hover:from-neutral-600 hover:to-neutral-700 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center justify-center space-x-2 group">
+                                            <i class="fas fa-cart-plus group-hover:animate-bounce-x"></i>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+
+
+            <!-- All Products -->
+            <div id="all-products-section" class="mb-20">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-4">
+                        Complete <span class="gradient-text">Product</span> Catalog
+                    </h3>
+                    <p class="text-lg text-neutral-600">Browse our full range of industrial pump parts and maintenance solutions</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="product-list">
+                    {% for product in products %}
+                        <div class="glass rounded-2xl overflow-hidden hover-lift group product-item">
+                            <div class="aspect-w-16 aspect-h-12">
+                                <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-40 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                            </div>
+                            
+                            <div class="p-4">
+                                <h5 class="text-lg font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
+                                <p class="text-sm text-neutral-600 mb-3 line-clamp-2">{{ product.description }}</p>
+                                
+                                <div class="text-xl font-black gradient-text mb-3">Rs {{ '%.2f' % product.price }}</div>
+                                
+                                <div class="space-y-2">
+                                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                        <button type="submit" class="w-full bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white py-2 px-4 rounded-lg font-medium transition-all duration-200 hover-lift flex items-center justify-center space-x-2 text-sm">
+                                            <i class="fas fa-cart-plus"></i>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    </form>
+                                    
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="w-full glass hover:bg-white/40 text-neutral-700 py-2 px-4 rounded-lg font-medium transition-all duration-200 hover-lift flex items-center justify-center space-x-2 text-sm">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View Details</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-span-full">
+                            <div class="glass p-8 rounded-3xl text-center">
+                                <i class="fas fa-box-open text-4xl text-neutral-400 mb-4"></i>
+                                <p class="text-neutral-600 font-medium">No products found in the catalog.</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div id="no-products-message" class="hidden mt-8">
+                    <div class="glass p-8 rounded-3xl text-center">
+                        <i class="fas fa-search text-4xl text-neutral-400 mb-4"></i>
+                        <p class="text-neutral-600 font-medium">No products match your search criteria.</p>
+                    </div>
+                </div>
+            </div>
         </div>
-
-</div>   
+    </section>   
 
 <script>
     function searchProducts() {

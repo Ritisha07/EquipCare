@@ -1,68 +1,140 @@
 {% extends "layout.html" %}
 
-{% block title %}Pump Prediction Result{% endblock %}
+{% block title %}Analysis Results - EquipCare{% endblock %}
+
+{% block main_class %}
+    min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden
+{% endblock %}
 
 {% block body %}
-<div class="container mx-auto my-10 px-4">
-
-  <h2 class="text-3xl font-bold mb-6 text-center text-indigo-700">🛠️ Prediction Result</h2>
-
-  <!-- Prediction card -->
-  <div class="mt-10 pt-8 border-t-2 border-gray-300">
-    <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border-2
-                {% if prediction.failure %} border-red-300 bg-red-50 text-red-700 {% else %} border-green-300 bg-green-50 text-green-700 {% endif %} 
-                relative overflow-hidden">
-      <div class="absolute inset-0 bg-opacity-20 {% if prediction.failure %}bg-red-200{% else %}bg-green-200{% endif %} opacity-10 animate-pulse-light rounded-2xl"></div>
-
-      <div class="relative z-10">
-        {% if prediction.failure %}
-        <h4 class="text-4xl font-extrabold text-red-600 mb-4 flex items-center gap-3">
-          <i class="fas fa-exclamation-triangle text-5xl"></i> Pump at Risk! <span class="text-red-800 ml-2">({{ prediction.probability }}%)</span>
-        </h4>
-        <p class="text-xl font-semibold text-red-500 mb-4">Immediate attention recommended.</p>
-        <h5 class="text-2xl font-bold text-red-600 mb-3">Top Risk Contributors:</h5>
-        <ul class="list-disc list-inside space-y-2 text-lg text-red-600 max-h-60 overflow-y-auto scrollable-result pr-4">
-          {% for sensor, detail in prediction.risk_contributors.items() %}
-          <li class="flex items-center">
-            <span class="mr-2 {% if detail.level == 'High' %}text-red-600{% elif detail.level == 'Moderate' %}text-yellow-600{% else %}text-gray-500{% endif %}">
-              <i class="fas fa-dot-circle"></i>
-            </span>
-            <span class="font-medium">{{ detail.label }}: <strong class="text-red-800">{{ detail.value }}</strong> &mdash;
-              <span class="font-bold {% if detail.level == 'High' %}text-red-700{% elif detail.level == 'Moderate' %}text-yellow-700{% else %}text-gray-600{% endif %}">
-                {{ detail.level }}
-              </span>
-            </span>
-          </li>
-          {% endfor %}
-        </ul>
-
-        <!-- Only show recommended products button if pump is at risk -->
-        {% if prediction.recommendations %}
-        <div class="text-center mt-6">
-          <a href="{{ url_for('index') }}#recommended-products-section" class="inline-flex items-center bg-indigo-600 hover:bg-indigo-800 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 text-lg focus:outline-none focus:ring-4 focus:ring-indigo-400">
-            <i class="fas fa-wrench mr-3"></i> View Recommended Products
-          </a>
-        </div>
-        {% endif %}
-
-        {% else %}
-        <h4 class="text-4xl font-extrabold text-green-600 mb-4 flex items-center gap-3">
-          <i class="fas fa-check-circle text-5xl"></i> Pump Healthy! <span class="text-green-800 ml-2">({{ prediction.probability }}%)</span>
-        </h4>
-        <p class="text-xl font-semibold text-green-600">Great news! Your pump is operating within optimal parameters.</p>
-        {% endif %}
-      </div>
+    <!-- Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-20 right-20 w-40 h-40 bg-{% if prediction.failure %}danger{% else %}success{% endif %}-400/10 rounded-full blur-2xl animate-float"></div>
+        <div class="absolute bottom-20 left-20 w-32 h-32 bg-primary-400/10 rounded-full blur-2xl animate-float" style="animation-delay: -2s;"></div>
     </div>
-  </div>
 
-  <!-- Download button -->
-  <div class="mt-6 text-center">
-    <a href="{{ url_for('download_prediction_result') }}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded shadow">
-      <i class="fas fa-file-download mr-2 text-lg"></i>
-        Download Result as CSV
-    </a>
-  </div>
+    <div class="relative z-10 max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center space-x-3 glass px-6 py-3 rounded-full mb-6 animate-fade-in">
+                <div class="w-3 h-3 bg-gradient-to-r from-{% if prediction.failure %}danger{% else %}success{% endif %}-500 to-{% if prediction.failure %}danger{% else %}success{% endif %}-600 rounded-full animate-pulse"></div>
+                <span class="text-sm font-semibold text-neutral-700 uppercase tracking-wide">Analysis Complete</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-display font-black text-neutral-800 mb-6 animate-fade-in-up">
+                <span class="gradient-text">Health Assessment</span> Results
+            </h1>
+        </div>
 
-</div>
+        <!-- Main Result Card -->
+        <div class="glass p-8 md:p-12 rounded-3xl shadow-2xl mb-12 hover-lift animate-fade-in-up" style="animation-delay: 0.2s;">
+            {% if prediction.failure %}
+                <!-- Failure State -->
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-gradient-to-r from-danger-500 to-danger-600 rounded-3xl flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-exclamation-triangle text-white text-4xl"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-display font-black text-danger-600 mb-4">
+                        Critical Alert
+                    </h2>
+                    <div class="text-6xl font-black text-danger-700 mb-4">{{ prediction.probability }}%</div>
+                    <p class="text-xl text-danger-600 font-semibold">Immediate maintenance required to prevent equipment failure</p>
+                </div>
+                
+                <!-- Risk Analysis -->
+                <div class="bg-danger-50/50 rounded-2xl p-6 mb-8">
+                    <h3 class="text-2xl font-bold text-danger-700 mb-6 flex items-center">
+                        <i class="fas fa-exclamation-circle text-danger-500 mr-3"></i>
+                        Risk Factors Analysis
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for sensor, detail in prediction.risk_contributors.items() %}
+                            <div class="glass p-4 rounded-xl border-l-4 border-{% if detail.level == 'High' %}danger{% elif detail.level == 'Moderate' %}secondary{% else %}neutral{% endif %}-500">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-semibold text-neutral-800">{{ detail.label }}</h4>
+                                    <span class="px-2 py-1 rounded-full text-xs font-bold
+                                        {% if detail.level == 'High' %}bg-danger-500 text-white
+                                        {% elif detail.level == 'Moderate' %}bg-secondary-500 text-white
+                                        {% else %}bg-neutral-400 text-white{% endif %}">
+                                        {{ detail.level }}
+                                    </span>
+                                </div>
+                                <div class="text-2xl font-black text-{% if detail.level == 'High' %}danger{% elif detail.level == 'Moderate' %}secondary{% else %}neutral{% endif %}-600">{{ detail.value }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    {% if prediction.recommendations %}
+                        <a href="{{ url_for('index') }}#recommended-products-section" class="group bg-gradient-to-r from-danger-500 to-danger-600 hover:from-danger-600 hover:to-danger-700 text-white font-bold py-4 px-8 rounded-2xl shadow-xl hover-lift transition-all duration-300 flex items-center justify-center space-x-3">
+                            <i class="fas fa-tools group-hover:animate-bounce-x"></i>
+                            <span>View Recommended Parts</span>
+                            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
+                        </a>
+                    {% endif %}
+                    <a href="{{ url_for('load_data') }}" class="glass hover:bg-white/40 text-neutral-700 font-semibold py-4 px-8 rounded-2xl hover-lift transition-all duration-300 flex items-center justify-center space-x-3">
+                        <i class="fas fa-redo"></i>
+                        <span>Run Another Analysis</span>
+                    </a>
+                </div>
+            {% else %}
+                <!-- Healthy State -->
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-gradient-to-r from-success-500 to-success-600 rounded-3xl flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-check-circle text-white text-4xl"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-display font-black text-success-600 mb-4">
+                        All Systems Normal
+                    </h2>
+                    <div class="text-6xl font-black text-success-700 mb-4">{{ prediction.probability }}%</div>
+                    <p class="text-xl text-success-600 font-semibold">Your pump is operating within optimal parameters</p>
+                </div>
+                
+                <!-- Health Metrics -->
+                <div class="bg-success-50/50 rounded-2xl p-6 mb-8">
+                    <h3 class="text-2xl font-bold text-success-700 mb-6 flex items-center">
+                        <i class="fas fa-heartbeat text-success-500 mr-3"></i>
+                        Health Metrics Overview
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for sensor, detail in prediction.risk_contributors.items() %}
+                            <div class="glass p-4 rounded-xl border-l-4 border-success-500">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-semibold text-neutral-800">{{ detail.label }}</h4>
+                                    <span class="px-2 py-1 rounded-full text-xs font-bold bg-success-500 text-white">
+                                        {{ detail.level }}
+                                    </span>
+                                </div>
+                                <div class="text-2xl font-black text-success-600">{{ detail.value }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{{ url_for('load_data') }}" class="group bg-gradient-to-r from-success-500 to-success-600 hover:from-success-600 hover:to-success-700 text-white font-bold py-4 px-8 rounded-2xl shadow-xl hover-lift transition-all duration-300 flex items-center justify-center space-x-3">
+                        <i class="fas fa-redo group-hover:animate-bounce-x"></i>
+                        <span>Run Another Analysis</span>
+                    </a>
+                    <a href="{{ url_for('index') }}" class="glass hover:bg-white/40 text-neutral-700 font-semibold py-4 px-8 rounded-2xl hover-lift transition-all duration-300 flex items-center justify-center space-x-3">
+                        <i class="fas fa-home"></i>
+                        <span>Back to Home</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
 
+        <!-- Download Section -->
+        <div class="text-center mt-12">
+            <div class="glass p-6 rounded-2xl inline-block hover-lift">
+                <h3 class="text-lg font-semibold text-neutral-800 mb-4">Export Analysis Report</h3>
+                <a href="{{ url_for('download_prediction_result') }}" class="bg-gradient-to-r from-neutral-600 to-neutral-700 hover:from-neutral-700 hover:to-neutral-800 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover-lift transition-all duration-300 inline-flex items-center space-x-2">
+                    <i class="fas fa-file-download"></i>
+                    <span>Download CSV Report</span>
+                </a>
+            </div>
+        </div>
+    </div>
 {% endblock %}
