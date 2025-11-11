@@ -1,4 +1,5 @@
 import pandas as pd
+import flask
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 from joblib import load
@@ -17,9 +18,6 @@ from collections import defaultdict
 
 from esewa_payment import EsewaPayment
 warnings.filterwarnings("ignore", category=UserWarning, module='pkg_resources')
-
-
-
 
 
 app = Flask(__name__)
@@ -81,15 +79,26 @@ class Product(db.Model):
     image = db.Column(db.String(300))
     pump_type = db.Column(db.String(100))   # optional
     pump_model = db.Column(db.String(100)) 
+    category = db.Column(db.String(150))        # example: Impeller, Bearing, Seal
+    material_type = db.Column(db.String(150))  
 
 class CartItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey("product.id"), nullable=False)
-    quantity = db.Column(db.Integer, default=1)
+    user_name = db.Column(db.String(255), nullable=False)
+    product_name = db.Column(db.String(255), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    price = db.Column(db.Numeric(10, 2), nullable=False)
 
     user = db.relationship("User", backref="cart_items")
     product = db.relationship("Product")
+
+    @property
+    def subtotal(self):
+        return self.price * self.quantity
+
+    
 
     @property
     def subtotal(self):
@@ -117,9 +126,18 @@ class OrderItem(db.Model):
     order_id = db.Column(db.Integer, db.ForeignKey("order.id"), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey("product.id"), nullable=False)
     quantity = db.Column(db.Integer, default=1)
+    
+    
+class Review(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    user_name = db.Column(db.String(100), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.Text, nullable=True)
 
-
-
+# Create tables (only once, at app start or via python shell)
+with app.app_context():
+    db.create_all()
 
 
 admin.add_view(ModelView(Product, db.session))
@@ -209,12 +227,6 @@ def is_strong_password(password):
         re.search(r"\d", password) and
         re.search(r"[@$!%*?&#]", password)
     )
-
-@app.route("/product/<int:product_id>", endpoint="product_detail")
-def details_view(product_id):
-    # Fetch the product from the database or return 404
-    product = Product.query.get_or_404(product_id)
-    return render_template("product_detail.html", product=product)
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -312,41 +324,6 @@ def load_data():
     return render_template("load_data.html")
 
 
-def collaborative_filtering(user_id, top_n=5):
-    """
-    Recommend products based on other users with similar cart/purchase items.
-    Uses only the current user's **cart items** as base.
-    """
-    user_products = defaultdict(set)
-
-    # Build map of user_id -> products (cart + past orders)
-    for item in CartItem.query.all():
-        user_products[item.user_id].add(item.product_id)
-    for order in Order.query.all():
-        for item in order.items:
-            user_products[order.user_id].add(item.product_id)
-
-    # Target products = current user's cart only
-    target_cart_items = CartItem.query.filter_by(user_id=user_id).all()
-    target_products = set(item.product_id for item in target_cart_items)
-
-    if not target_products:
-        return []  # No cart items → no recommendations
-
-    similarity_scores = defaultdict(float)
-
-    for other_user, products in user_products.items():
-        if other_user == user_id:
-            continue
-        score = len(target_products & products) / max(len(target_products | products), 1)
-        if score > 0:
-            for p in products - target_products:
-                similarity_scores[p] += score
-
-    recommended_ids = sorted(similarity_scores, key=similarity_scores.get, reverse=True)[:top_n]
-    return Product.query.filter(Product.id.in_(recommended_ids)).all()
-
-
 # --- Cart Route ---
 @app.route("/cart", methods=["GET", "POST"])
 def cart():
@@ -439,6 +416,34 @@ def cart():
     return render_template("cart.html", cart_items=cart_items, total=total, cf_products=cf_products)
 
 
+# @app.route("/add_to_cart/<int:product_id>", methods=["POST"])
+# def add_to_cart(product_id):
+#     if "user" not in session:
+#         flash("Please log in to add items to the cart", "warning")
+#         return redirect(url_for("login"))
+
+#     user_id = session["user"]
+#     product = Product.query.get(product_id)  # get product details
+#     if not product:
+#         flash("Product not found", "danger")
+#         return redirect(url_for("home"))
+
+#     existing_item = CartItem.query.filter_by(user_id=user_id, product_id=product_id).first()
+
+#     if existing_item:
+#         flash("Product is already in the cart", "warning")
+#     else:
+#         cart_item = CartItem(
+#             user_id=user_id,
+#             product_id=product_id,
+#             product_name=product.name,  # set product name here
+#             quantity=1
+#         )
+#         db.session.add(cart_item)
+#         db.session.commit()
+#         flash("Product added to cart", "success")
+
+#     return redirect(url_for("cart"))
 
 @app.route("/add_to_cart/<int:product_id>", methods=["POST"])
 def add_to_cart(product_id):
@@ -448,16 +453,27 @@ def add_to_cart(product_id):
 
     user_id = session["user"]
     existing_item = CartItem.query.filter_by(user_id=user_id, product_id=product_id).first()
+    
+    product = Product.query.get(product_id)
+    user = User.query.get(user_id)
 
     if existing_item:
         flash("Product is already in the cart", "warning")
     else:
-        cart_item = CartItem(user_id=user_id, product_id=product_id, quantity=1)
+        cart_item = CartItem(
+            user_id=user_id,
+            product_id=product_id,
+            user_name=user.username,
+            product_name=product.name,
+            quantity=1,
+            price=product.price
+        )
         db.session.add(cart_item)
         db.session.commit()
         flash("Product added to cart", "success")
 
     return redirect(url_for("cart"))
+
 
 @app.route("/update_quantity/<int:product_id>", methods=["POST"])
 def update_quantity(product_id):
@@ -497,43 +513,6 @@ def remove_from_cart(product_id):
     return redirect(url_for("cart"))
 
 # --- Collaborative Filtering Function ---
-
-def collaborative_filtering(user_id, top_n=5):
-    """
-    Recommend products to a user based on other users who have similar products in their cart or past purchases.
-    Recommendations are based on the current user's cart.
-    """
-    user_products = defaultdict(set)
-
-    # Build map of user_id -> products (from cart and past orders)
-    for item in CartItem.query.all():
-        user_products[item.user_id].add(item.product_id)
-    for order in Order.query.all():
-        for item in order.items:
-            user_products[order.user_id].add(item.product_id)
-
-    # Target products are only what the user currently has in the cart
-    target_cart_items = CartItem.query.filter_by(user_id=user_id).all()
-    target_products = set(item.product_id for item in target_cart_items)
-    
-    if not target_products:
-        return []  # No products in cart to base recommendations on
-
-    similarity_scores = defaultdict(float)
-
-    for other_user, products in user_products.items():
-        if other_user == user_id:
-            continue
-        # Jaccard similarity: intersection / union
-        score = len(target_products & products) / max(len(target_products | products), 1)
-        if score > 0:
-            # Recommend products the other user has that the current user does not
-            for p in products - target_products:
-                similarity_scores[p] += score
-
-    # Top N recommended products
-    recommended_ids = sorted(similarity_scores, key=similarity_scores.get, reverse=True)[:top_n]
-    return Product.query.filter(Product.id.in_(recommended_ids)).all()
 
 # --- Checkout Route ---
 @app.route("/checkout", methods=["GET", "POST"])
@@ -649,57 +628,6 @@ def esewa_failure():
     return redirect(url_for("checkout"))
 
 
-
-# @app.route('/checkout')
-# def checkout():
-#     amount = 1000
-#     delivery_charge = 50
-#     service_charge = 50
-#     total_amount = amount + delivery_charge + service_charge
-#     transaction_uuid = str(uuid.uuid4())
-#     product_code = "EPAYTEST"
-#     secret_key = "8gBm/:&EnhH.1/q"
-
-#     # ✅ Generate base64 signature
-#     signature = generate_signature(total_amount, transaction_uuid, product_code, secret_key)
-
-#     # ✅ Prepare form data to render in template
-#     form_fields = {
-#         "amount": amount,
-#         "tax_amount": 0,
-#         "total_amount": total_amount,
-#         "transaction_uuid": transaction_uuid,
-#         "product_code": product_code,
-#         "product_delivery_charge": delivery_charge,
-#         "product_service_charge": service_charge,
-#         "success_url": "http://localhost:5000/success/",
-#         "failure_url": "http://localhost:5000/failure/",
-#         "signed_field_names": "total_amount,transaction_uuid,product_code",
-#         "signature": signature
-#     }
-
-#     return render_template("checkout.html", form_fields=form_fields)
-
-# @app.route("/success")
-# def esewa_success():
-#     if "user" not in session:
-#         flash("You need to login.", "warning")
-#         return redirect(url_for("login"))
-
-#     user_id = session["user"]
-
-#     # ✅ Clear cart after successful payment
-#     CartItem.query.filter_by(user_id=user_id).delete()
-#     db.session.commit()
-
-#     flash("✅ Payment successful! Thank you.", "success")
-#     return redirect(url_for("index"))  # or your homepage route
-
-# @app.route("/failure")
-# def esewa_failure():
-#     flash("❌ Payment failed. Please try again.", "danger")
-#     return redirect(url_for("cart"))  # back to cart or relevant page
-
 RECOMMENDATION_MAP = {
     "sensor_00": {"label": "Vibration", "product": "Anti- vibration mount, Wearing Ring "},
     "sensor_04": {"label": "Temperature", "product": "Pump Cooler"},
@@ -711,6 +639,189 @@ RECOMMENDATION_MAP = {
     "sensor_11": {"label": "Oil Quality", "product": "Oil replacement kit"},
     "sensor_12": {"label": "Additional Vibration", "product": "Wearing Ring"},
 }
+
+# --- Predict Route ---
+@app.route("/predict", methods=["POST"])
+def predict():
+    user = session.get("user")
+    if user is None:
+        flash("Please log in to access this page.", "warning")
+        return redirect(url_for("login"))
+    user_id = user if isinstance(user, int) else user.get("id")
+
+    data_dict = request.form.to_dict()
+    columns_order = ['sensor_00', 'sensor_04', 'sensor_06', 'sensor_07',
+                     'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11', 'sensor_12']
+
+    # --- Validate Inputs ---
+    for col in columns_order:
+        val = data_dict.get(col)
+        if val is None or val == "":
+            flash(f"Missing value for {col}.", "danger")
+            return redirect(url_for("load_data"))
+        try:
+            float(val)
+        except ValueError:
+            flash(f"Invalid input for {col}.", "danger")
+            return redirect(url_for("load_data"))
+
+    # --- Build DataFrame ---
+    data_list = [float(data_dict[col]) for col in columns_order]
+    df = pd.DataFrame([data_list], columns=columns_order)
+
+    # --- Random Forest Prediction ---
+    df_scaled = SCALER.transform(df)
+    rf_status = int(MODEL.predict(df_scaled)[0])
+    rf_prob = MODEL.predict_proba(df_scaled)[0][1]
+
+    # --- Rule-Based Thresholds ---
+    SAFE_RANGES = {
+        "sensor_00": {"label": "Vibration", "min": 0.5, "max": 2.5},
+        "sensor_04": {"label": "Temperature", "min": 40, "max": 75},
+        "sensor_06": {"label": "Pressure", "min": 50, "max": 150},
+        "sensor_07": {"label": "Flow Rate", "min": 20, "max": 70},
+        "sensor_08": {"label": "Sound Intensity", "min": 30, "max": 70},
+        "sensor_09": {"label": "Motor Current", "min": 5, "max": 10},
+        "sensor_10": {"label": "Position Sensor", "min": 50, "max": 120},
+        "sensor_11": {"label": "Oil Quality", "min": 30, "max": 100},
+        "sensor_12": {"label": "Additional Vibration", "min": 0.5, "max": 2.5},
+    }
+
+    risk_contributors = {}
+    high_count = 0
+    total_sensors = len(columns_order)
+
+    for sensor, value in df.iloc[0].items():
+        s = SAFE_RANGES[sensor]
+        if (sensor == "sensor_11" and value < s["min"]) or (sensor != "sensor_11" and (value < s["min"] or value > s["max"])):
+            level = "High"
+            high_count += 1
+        else:
+            level = "Moderate"
+        risk_contributors[sensor] = {"label": s["label"], "value": f"{value:.2f}", "level": level}
+
+    rule_prob = high_count / total_sensors
+    final_prob = 0.5 * rf_prob + 0.5 * rule_prob
+    final_prob_percent = round(final_prob * 100, 2)
+    failure = final_prob_percent >= 50
+
+    prediction = {
+        "failure": failure,
+        "status": "Failure" if failure else "Healthy",
+        "probability": final_prob_percent,
+        "risk_contributors": risk_contributors
+    }
+    session["latest_prediction"] = prediction
+
+    # --- Recommendations: CF + Rule-Based ---
+    recommendations = []
+
+    if failure:
+        # Collaborative Filtering
+        cf_products = collaborative_filtering(user_id=user_id)
+        recommendations.extend(cf_products)
+
+        # Rule-Based Recommendations
+        rb_products = rule_based_recommendation(risk_contributors)
+        recommendations.extend([p for p in rb_products if p not in recommendations])  # avoid duplicates
+
+        # Fallback
+        if not recommendations:
+            recommendations = Product.query.limit(5).all()
+
+    session["recommended_product_ids"] = [p.id for p in recommendations]
+
+    return render_template(
+        "result.html",
+        prediction=prediction,
+        recommended_products=recommendations
+    )
+
+
+# --- Collaborative Filtering Function ---
+def collaborative_filtering(user_id, top_n=5):
+    user_products = defaultdict(set)
+
+    for item in CartItem.query.all():
+        user_products[item.user_id].add(item.product_id)
+
+    for order in Order.query.all():
+        for item in order.items:
+            user_products[order.user_id].add(item.product_id)
+
+    if user_id not in user_products:
+        return []
+
+    target_products = user_products[user_id]
+    similarity_scores = defaultdict(float)
+
+    for other_user, products in user_products.items():
+        if other_user == user_id:
+            continue
+        score = len(target_products & products) / max(len(target_products | products), 1)
+        if score > 0:
+            for p in products - target_products:
+                similarity_scores[p] += score
+
+    recommended_ids = sorted(similarity_scores, key=similarity_scores.get, reverse=True)[:top_n]
+    return Product.query.filter(Product.id.in_(recommended_ids)).all()
+
+
+# --- Rule-Based Recommendation Function ---
+def rule_based_recommendation(risk_contributors, top_n=5):
+    high_sensors = [s for s, info in risk_contributors.items() if info["level"] == "High"]
+    products = []
+
+    for sensor in high_sensors:
+        product_names = RECOMMENDATION_MAP.get(sensor, {}).get("product", "")
+        for name in product_names.split(","):
+            p = Product.query.filter_by(name=name).first()
+            if p and p not in products:
+                products.append(p)
+            if len(products) >= top_n:
+                break
+        if len(products) >= top_n:
+            break
+    return products
+
+@app.route("/product/<int:product_id>")
+def product_detail(product_id):
+    product = Product.query.get_or_404(product_id)
+    reviews = Review.query.filter_by(product_id=product.id).all()
+    user_review = None
+    if "user" in session:
+        # Use username from session if storing name, or id if using id
+        user_name = session.get("username")  # safer
+        user_review = Review.query.filter_by(product_id=product.id, user_name=user_name).first()
+    return render_template("product_detail.html", product=product, reviews=reviews, user_review=user_review)
+
+
+@app.route("/product/<int:product_id>/review", methods=["POST"])
+def add_review(product_id):
+    if "user" not in session:
+        flash("Please log in to submit a review.", "warning")
+        return redirect(url_for("login"))
+
+    product = Product.query.get_or_404(product_id)
+
+    rating = int(request.form.get("rating", 0))
+    comment = request.form.get("review", "").strip()
+    user_name = session["username"]  # use string, not integer
+
+    existing_review = Review.query.filter_by(product_id=product.id, user_name=user_name).first()
+    if existing_review:
+        existing_review.rating = rating
+        existing_review.comment = comment
+        flash("Your review has been updated.", "success")
+    else:
+        review = Review(product_id=product.id, user_name=user_name, rating=rating, comment=comment)
+        db.session.add(review)
+        flash("Your review has been added.", "success")
+
+    db.session.commit()
+    return redirect(url_for("product_detail", product_id=product.id))
+
+
 
 # 
 # @app.route("/predict", methods=["POST"])
@@ -833,188 +944,140 @@ RECOMMENDATION_MAP = {
 #         recommended_products=recommended_products
 #     )
 
-@app.route("/predict", methods=["POST"])
-def predict():
-    # --- Step 1: Ensure user is logged in ---
-    user = session.get("user")
-    if user is None:
-        flash("Please log in to access this page.", "warning")
-        return redirect(url_for("login"))
-    user_id = user if isinstance(user, int) else user.get("id")
+#correct
 
-    data_dict = request.form.to_dict()
+# @app.route("/predict", methods=["POST"])
+# def predict():
+#     # --- Step 1: Ensure user is logged in ---
+#     user = session.get("user")
+#     if user is None:
+#         flash("Please log in to access this page.", "warning")
+#         return redirect(url_for("login"))
+#     user_id = user if isinstance(user, int) else user.get("id")
 
-    # --- Step 2: Define expected sensors ---
-    columns_order = [
-        'sensor_00', 'sensor_04', 'sensor_06', 'sensor_07',
-        'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11',
-        'sensor_12'
-    ]
+#     data_dict = request.form.to_dict()
 
-    # --- Step 3: Validate inputs ---
-    for col in columns_order:
-        val = data_dict.get(col)
-        if val is None or val == "":
-            flash(f"Missing value for {col}.", "danger")
-            return redirect(url_for("load_data"))
-        try:
-            float(val)
-        except ValueError:
-            flash(f"Invalid input for {col}.", "danger")
-            return redirect(url_for("load_data"))
+#     # --- Step 2: Define expected sensors ---
+#     columns_order = [
+#         'sensor_00', 'sensor_04', 'sensor_06', 'sensor_07',
+#         'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11',
+#         'sensor_12'
+#     ]
 
-    # --- Step 4: Build dataframe ---
-    data_list = [float(data_dict[col]) for col in columns_order]
-    df = pd.DataFrame([data_list], columns=columns_order)
+#     # --- Step 3: Validate inputs ---
+#     for col in columns_order:
+#         val = data_dict.get(col)
+#         if val is None or val == "":
+#             flash(f"Missing value for {col}.", "danger")
+#             return redirect(url_for("load_data"))
+#         try:
+#             float(val)
+#         except ValueError:
+#             flash(f"Invalid input for {col}.", "danger")
+#             return redirect(url_for("load_data"))
 
-    # --- Step 5: Random Forest Prediction ---
-    df_scaled = SCALER.transform(df)
-    rf_status = int(MODEL.predict(df_scaled)[0])
-    rf_prob = MODEL.predict_proba(df_scaled)[0][1]  # probability of failure
+#     # --- Step 4: Build dataframe ---
+#     data_list = [float(data_dict[col]) for col in columns_order]
+#     df = pd.DataFrame([data_list], columns=columns_order)
 
-    # --- Step 6: Rule-based thresholds & risk contributors ---
-    SAFE_RANGES = {
-        "sensor_00": {"label": "Vibration", "min": 0.5, "max": 2.5},
-        "sensor_04": {"label": "Temperature", "min": 40, "max": 75},
-        "sensor_06": {"label": "Pressure", "min": 50, "max": 150},
-        "sensor_07": {"label": "Flow Rate", "min": 20, "max": 70},
-        "sensor_08": {"label": "Sound Intensity", "min": 30, "max": 70},
-        "sensor_09": {"label": "Motor Current", "min": 5, "max": 10},
-        "sensor_10": {"label": "Position Sensor", "min": 50, "max": 120},
-        "sensor_11": {"label": "Oil Quality", "min": 30, "max": 100},
-        "sensor_12": {"label": "Additional Vibration", "min": 0.5, "max": 2.5},
-    }
+#     # --- Step 5: Random Forest Prediction ---
+#     df_scaled = SCALER.transform(df)
+#     rf_status = int(MODEL.predict(df_scaled)[0])
+#     rf_prob = MODEL.predict_proba(df_scaled)[0][1]  # probability of failure
 
-    risk_contributors = {}
-    high_count = 0
-    total_sensors = len(columns_order)
+#     # --- Step 6: Rule-based thresholds & risk contributors ---
+#     SAFE_RANGES = {
+#         "sensor_00": {"label": "Vibration", "min": 0.5, "max": 2.5},
+#         "sensor_04": {"label": "Temperature", "min": 40, "max": 75},
+#         "sensor_06": {"label": "Pressure", "min": 50, "max": 150},
+#         "sensor_07": {"label": "Flow Rate", "min": 20, "max": 70},
+#         "sensor_08": {"label": "Sound Intensity", "min": 30, "max": 70},
+#         "sensor_09": {"label": "Motor Current", "min": 5, "max": 10},
+#         "sensor_10": {"label": "Position Sensor", "min": 50, "max": 120},
+#         "sensor_11": {"label": "Oil Quality", "min": 30, "max": 100},
+#         "sensor_12": {"label": "Additional Vibration", "min": 0.5, "max": 2.5},
+#     }
 
-    for sensor, value in df.iloc[0].items():
-        s = SAFE_RANGES[sensor]
-        if (sensor == "sensor_11" and value < s["min"]) or (sensor != "sensor_11" and (value < s["min"] or value > s["max"])):
-            level = "High"
-            high_count += 1
-        else:
-            level = "Moderate"
+#     risk_contributors = {}
+#     high_count = 0
+#     total_sensors = len(columns_order)
 
-        risk_contributors[sensor] = {
-            "label": s["label"],
-            "value": f"{value:.2f}",
-            "level": level
-        }
+#     for sensor, value in df.iloc[0].items():
+#         s = SAFE_RANGES[sensor]
+#         if (sensor == "sensor_11" and value < s["min"]) or (sensor != "sensor_11" and (value < s["min"] or value > s["max"])):
+#             level = "High"
+#             high_count += 1
+#         else:
+#             level = "Moderate"
 
-    # --- Step 7: Compute rule-based probability ---
-    rule_prob = high_count / total_sensors
+#         risk_contributors[sensor] = {
+#             "label": s["label"],
+#             "value": f"{value:.2f}",
+#             "level": level
+#         }
 
-    # --- Step 8: Combine RF + Rule-based probability ---
-    final_prob = 0.5 * rf_prob + 0.5 * rule_prob
-    final_prob_percent = round(final_prob * 100, 2)
-    failure = final_prob_percent >= 50
+#     # --- Step 7: Compute rule-based probability ---
+#     rule_prob = high_count / total_sensors
 
-    # --- Step 9: Build prediction dict ---
-    prediction = {
-        "failure": failure,
-        "status": "Failure" if failure else "Healthy",
-        "probability": final_prob_percent,
-        "risk_contributors": risk_contributors
-    }
-    session["latest_prediction"] = prediction
+#     # --- Step 8: Combine RF + Rule-based probability ---
+#     final_prob = 0.5 * rf_prob + 0.5 * rule_prob
+#     final_prob_percent = round(final_prob * 100, 2)
+#     failure = final_prob_percent >= 50
 
-    # --- Step 10: Collaborative Filtering Recommendations ---
-    recommendations = []
-    if failure:
-        recommendations = collaborative_filtering(user_id=user_id)
-    session["recommended_product_ids"] = [p.id for p in recommendations]
+#     # --- Step 9: Build prediction dict ---
+#     prediction = {
+#         "failure": failure,
+#         "status": "Failure" if failure else "Healthy",
+#         "probability": final_prob_percent,
+#         "risk_contributors": risk_contributors
+#     }
+#     session["latest_prediction"] = prediction
 
-    # --- Step 11: Render result page ---
-    return render_template(
-        "result.html",
-        prediction=prediction,
-        recommended_products=recommendations
-    )
+#     # --- Step 10: Collaborative Filtering Recommendations ---
+#     recommendations = []
+#     if failure:
+#         recommendations = collaborative_filtering(user_id=user_id)
+#     session["recommended_product_ids"] = [p.id for p in recommendations]
+
+#     # --- Step 11: Render result page ---
+#     return render_template(
+#         "result.html",
+#         prediction=prediction,
+#         recommended_products=recommendations
+#     )
 
 
 
-def collaborative_filtering(user_id, top_n=5):
-    user_products = defaultdict(set)
-
-    # Build user-product mapping from cart items
-    for item in CartItem.query.all():
-        user_products[item.user_id].add(item.product_id)
-    # Include purchased products
-    for order in Order.query.all():
-        for item in order.items:
-            user_products[order.user_id].add(item.product_id)
-
-    if user_id not in user_products:
-        return []
-
-    target_products = user_products[user_id]
-    similarity_scores = defaultdict(float)
-
-    for other_user, products in user_products.items():
-        if other_user == user_id:
-            continue
-        # Jaccard similarity
-        score = len(target_products & products) / max(len(target_products | products), 1)
-        if score > 0:
-            for p in products - target_products:
-                similarity_scores[p] += score
-
-    recommended_ids = sorted(similarity_scores, key=similarity_scores.get, reverse=True)[:top_n]
-    return Product.query.filter(Product.id.in_(recommended_ids)).all()
-# def hybrid_collaborative_recommendation(user_id, target_pump_type=None, target_pump_model=None, top_n=5):
-#     # --- Step 1: Build user -> set of purchased + added-to-cart products ---
+# def collaborative_filtering(user_id, top_n=5):
 #     user_products = defaultdict(set)
 
-#     # Purchases
-#     for item in Purchase.query.all():  # or your table for completed purchases
-#         user_products[item.user_id].add(item.product_id)
-    
-#     # Add-to-cart
+#     # Build user-product mapping from cart items
 #     for item in CartItem.query.all():
 #         user_products[item.user_id].add(item.product_id)
+#     # Include purchased products
+#     for order in Order.query.all():
+#         for item in order.items:
+#             user_products[order.user_id].add(item.product_id)
 
-#     # Step 2: Ensure the target user exists
-#     if user_id not in user_products or not user_products[user_id]:
+#     if user_id not in user_products:
 #         return []
 
 #     target_products = user_products[user_id]
 #     similarity_scores = defaultdict(float)
 
-#     # Step 3: Compare with other users
 #     for other_user, products in user_products.items():
 #         if other_user == user_id:
 #             continue
 #         # Jaccard similarity
-#         intersection = target_products & products
-#         union = target_products | products
-#         score = len(intersection) / max(len(union), 1)
+#         score = len(target_products & products) / max(len(target_products | products), 1)
 #         if score > 0:
-#             # Recommend products the target user hasn't bought or added
 #             for p in products - target_products:
 #                 similarity_scores[p] += score
 
-#     if not similarity_scores:
-#         return []
-
-#     # Step 4: Sort recommended product IDs by score descending
-#     recommended_ids = sorted(similarity_scores, key=lambda x: similarity_scores[x], reverse=True)[:top_n]
-
-#     # Step 5: Query Products with pump type/model filtering
-#     q = Product.query.filter(Product.id.in_(recommended_ids))
-#     if target_pump_type:
-#         q = q.filter(Product.pump_type == target_pump_type)
-#     if target_pump_model:
-#         q = q.filter(Product.pump_model == target_pump_model)
-
-#     products = q.all()
-
-#     # Step 6: Preserve ranking order
-#     products_map = {p.id: p for p in products}
-#     ordered_products = [products_map[pid] for pid in recommended_ids if pid in products_map]
-
-#     return ordered_products
+#     recommended_ids = sorted(similarity_scores, key=similarity_scores.get, reverse=True)[:top_n]
+#     return Product.query.filter(Product.id.in_(recommended_ids)).all()
+# # 
+# 
 
 
 @app.route("/download_prediction_result")
