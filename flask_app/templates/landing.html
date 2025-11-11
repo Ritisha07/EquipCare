@@ -7,147 +7,94 @@
 {% endblock %}
 
 {% block body %}
-    <!-- Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <!-- Animated Background -->
-        <div class="absolute inset-0 animated-gradient opacity-20"></div>
-        
-        <!-- Floating Elements -->
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute top-20 left-10 w-20 h-20 bg-silver-400/20 rounded-full blur-xl animate-float"></div>
-            <div class="absolute top-40 right-20 w-32 h-32 bg-neutral-400/20 rounded-full blur-xl animate-float" style="animation-delay: -2s;"></div>
-            <div class="absolute bottom-20 left-20 w-24 h-24 bg-silver-500/20 rounded-full blur-xl animate-float" style="animation-delay: -4s;"></div>
-            <div class="absolute bottom-40 right-10 w-16 h-16 bg-neutral-500/20 rounded-full blur-xl animate-float" style="animation-delay: -1s;"></div>
-        </div>
-        
-        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
-            <!-- Badge -->
-            <div class="inline-flex items-center space-x-2 glass px-4 py-2 rounded-full mb-8 animate-fade-in">
-                <div class="w-2 h-2 bg-success-500 rounded-full animate-pulse"></div>
-                <span class="text-sm font-medium text-neutral-700">AI-Powered Predictive Maintenance</span>
-            </div>
-            
-            <!-- Main Heading -->
-            <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-black leading-tight mb-8 animate-fade-in-up">
-                <span class="gradient-text">Predict Failures</span><br>
-                <span class="text-neutral-800">Before They Happen</span>
-            </h1>
-            
-            <!-- Subheading -->
-            <p class="text-xl md:text-2xl text-neutral-600 mb-12 max-w-4xl mx-auto leading-relaxed animate-fade-in-up" style="animation-delay: 0.2s;">
-                Transform your industrial operations with AI-powered pump maintenance. 
-                <span class="font-semibold text-primary-600">Reduce downtime by 80%</span>, 
-                <span class="font-semibold text-success-600">cut maintenance costs</span>, and 
-                <span class="font-semibold text-accent-600">optimize performance</span> with intelligent predictions.
-            </p>
-            
-            <!-- CTA Buttons -->
-            <div class="flex flex-col sm:flex-row justify-center gap-6 mb-16 animate-fade-in-up" style="animation-delay: 0.4s;">
-                <a href="/load_data" class="group bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover-lift transition-all duration-300 inline-flex items-center justify-center space-x-3 pulse-glow">
-                    <i class="fas fa-brain text-xl group-hover:animate-bounce-x"></i>
-                    <span>Start Prediction</span>
-                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
-                </a>
-                
-                <a href="#features-section" class="group glass hover:bg-white/40 text-neutral-700 px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover-lift transition-all duration-300 inline-flex items-center justify-center space-x-3">
-                    <i class="fas fa-play-circle text-xl group-hover:animate-bounce-x"></i>
-                    <span>See How It Works</span>
-                </a>
-            </div>
-            
-            <!-- Stats -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-fade-in-up" style="animation-delay: 0.6s;">
-                <div class="text-center">
-                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">99.2%</div>
-                    <div class="text-neutral-600 font-medium">Accuracy Rate</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">80%</div>
-                    <div class="text-neutral-600 font-medium">Less Downtime</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">$50K+</div>
-                    <div class="text-neutral-600 font-medium">Avg. Savings</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-3xl md:text-4xl font-black gradient-text mb-2">24/7</div>
-                    <div class="text-neutral-600 font-medium">Monitoring</div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Features Section -->
-    <section id="features-section" class="py-24 relative">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-20">
-                <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-800 mb-6">
-                    Why Choose <span class="gradient-text">EquipCare</span>?
-                </h2>
-                <p class="text-xl text-neutral-600 max-w-3xl mx-auto">
-                    Our advanced AI algorithms analyze sensor data in real-time to predict equipment failures with unprecedented accuracy.
-                </p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="glass p-8 rounded-3xl hover-lift group">
-                    <div class="w-16 h-16 bg-gradient-to-r from-silver-500 to-silver-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                        <i class="fas fa-brain text-white text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">AI-Powered Analysis</h3>
-                    <p class="text-neutral-600 leading-relaxed">
-                        Machine learning algorithms trained on thousands of pump operations to detect anomalies and predict failures before they occur.
-                    </p>
-                </div>
-                
-                <div class="glass p-8 rounded-3xl hover-lift group">
-                    <div class="w-16 h-16 bg-gradient-to-r from-neutral-500 to-neutral-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                        <i class="fas fa-clock text-white text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">Real-Time Monitoring</h3>
-                    <p class="text-neutral-600 leading-relaxed">
-                        Continuous monitoring of 9+ sensor parameters including vibration, temperature, pressure, and flow rate for comprehensive analysis.
-                    </p>
-                </div>
-                
-                <div class="glass p-8 rounded-3xl hover-lift group">
-                    <div class="w-16 h-16 bg-gradient-to-r from-silver-600 to-silver-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                        <i class="fas fa-tools text-white text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold text-neutral-800 mb-4">Smart Recommendations</h3>
-                    <p class="text-neutral-600 leading-relaxed">
-                        Get personalized maintenance recommendations and access to the exact parts you need through our integrated marketplace.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
+<!-- ✅ Main Container -->
+<div class="max-w-7xl mx-auto px-6">
 
+    <!-- ✅ Search Bar -->
+    <div class="max-w-2xl mx-auto mt-10">
+        <div class="relative glass rounded-2xl p-2">
+            <input type="text" id="searchBox"
+                placeholder="Search for parts, components, or solutions..."
+                class="w-full px-6 py-4 bg-transparent border-0 rounded-xl focus:outline-none text-lg placeholder-neutral-500 text-neutral-800">
+
+            <button onclick="searchProducts()"
+                class="absolute right-2 top-2 bottom-2 px-6 bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center space-x-2">
+                <i class="fas fa-search"></i>
+                <span class="hidden sm:inline">Search</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ✅ CTA Button
+    <div class="text-center mt-10">
+        <a href="/load_data"
+            class="group bg-gradient-to-r from-[#BDC3C7] to-[#BDC3C7] hover:from-[#BDC3C7] hover:to-[#BDC3C7] text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover-lift transition-all duration-300 inline-flex items-center justify-center space-x-3">
+            <i class="fas fa-brain text-xl group-hover:animate-bounce-x"></i>
+            <span>Start Prediction</span>
+            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
+        </a>
+    </div>
+    -->
+</div>
+
+
+<!-- ✅ HERO SLIDER SECTION -->
+<section class="relative mt-16 min-h-[400px] md:min-h-[520px] flex items-center justify-center overflow-hidden">
+
+    <!-- ✅ SLIDER -->
+    <div class="absolute top-0 left-0 w-full overflow-hidden">
+        <div id="imageSlider" class="slider flex transition-transform duration-700 ease-in-out w-full">
+
+            <!--<div class="min-w-full h-[300px] md:h-[450px] bg-cover bg-center"
+                style="background-image: url('https://cdn.moglix.com/cms/flyout/Image_2025-10-31_17:12:27.576_Longway_Platinum_Desktop1.png');"></div>
+        -->
+               <div class="min-w-full h-[600px] flex items-center justify-center bg-gray-100 overflow-hidden">
+        <img src="https://plus.unsplash.com/premium_photo-1681488262364-8aeb1b6aac56?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1470"
+             class="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105">
+    </div>
+
+    <div class="min-w-full h-[600px] flex items-center justify-center bg-gray-100 overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1655874837055-7adc909ae602?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=813"
+             class="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105">
+    </div>
+
+    <div class="min-w-full h-[600px] flex items-center justify-center bg-gray-100 overflow-hidden">
+        <img src="https://images.pexels.com/photos/3760081/pexels-photo-3760081.jpeg"
+             class="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105">
+    </div>
+
+        </div>
+
+        <!-- ✅ Slider Navigation -->
+        <button onclick="prevSlide()"
+            class="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/60 hover:bg-white text-gray-800 p-2 rounded-full shadow">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <button onclick="nextSlide()"
+            class="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/60 hover:bg-white text-gray-800 p-2 rounded-full shadow">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <!-- ✅ Slider dots -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            <span class="dot w-3 h-3 bg-gray-400 rounded-full"></span>
+            <span class="dot w-3 h-3 bg-gray-300 rounded-full"></span>
+            <span class="dot w-3 h-3 bg-gray-300 rounded-full"></span>
+        </div>
+    </div>
+
+    <!-- ✅ Light Background -->
+    <div class="absolute inset-0 animated-gradient opacity-20"
+        style="background: linear-gradient(-45deg, #FAFAFA, #FFFFFF, #FAFAFA, #FFFFFF);"></div>
+
+</section>
+
+   
     <!-- Products Section -->
     <section class="py-24 bg-neutral-50/50">
-        <div class="max-w-7xl mx-auto px-6">
-            <!-- Search Bar -->
-            <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-display font-bold text-neutral-800 mb-6">
-                    Maintenance <span class="gradient-text">Solutions</span>
-                </h2>
-                <p class="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-                    Browse our comprehensive catalog of pump parts and maintenance solutions, intelligently recommended based on your equipment needs.
-                </p>
-                
-                <div class="max-w-2xl mx-auto">
-                    <div class="relative glass rounded-2xl p-2">
-                        <input type="text" id="searchBox" placeholder="Search for parts, components, or solutions..."
-                               class="w-full px-6 py-4 bg-transparent border-0 rounded-xl focus:outline-none text-lg placeholder-neutral-500 text-neutral-800">
-                        <button onclick="searchProducts()" class="absolute right-2 top-2 bottom-2 px-6 bg-gradient-to-r from-silver-500 to-silver-600 hover:from-silver-600 hover:to-silver-700 text-white rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center space-x-2">
-                            <i class="fas fa-search"></i>
-                            <span class="hidden sm:inline">Search</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recommended Products -->
+          <!-- Recommended Products -->
             <div id="recommended-products-section" class="{% if recommended_products %}block{% else %}hidden{% endif %} mb-20">
                 <div class="text-center mb-12">
                     <div class="inline-flex items-center space-x-3 glass px-6 py-3 rounded-full mb-6">
@@ -168,9 +115,12 @@
                                     PRIORITY
                                 </div>
                                 
-                                <div class="aspect-w-16 aspect-h-12">
-                                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                                <div class="image-box w-full h-60 bg-gray-100 flex items-center justify-center overflow-hidden rounded-xl">
+                                    <img src="{{ url_for('static', filename=product.image) }}" 
+                                        alt="{{ product.name }}" 
+                                        class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
                                 </div>
+
                                 
                                 <div class="p-6">
                                     <h5 class="text-xl font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
@@ -193,6 +143,10 @@
                                             <span>Add to Cart</span>
                                         </button>
                                     </form>
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="w-full glass hover:bg-white/40 text-neutral-700 py-2 px-4 rounded-lg font-medium transition-all duration-200 hover-lift flex items-center justify-center space-x-2 text-sm">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View Details</span>
+                                    </a>
                                 </div>
                             </div>
                         {% endfor %}
@@ -228,9 +182,12 @@
                                     POPULAR
                                 </div>
                                 
-                                <div class="aspect-w-16 aspect-h-12">
-                                    <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-48 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                                <div class="image-box w-full h-60 bg-gray-100 flex items-center justify-center overflow-hidden rounded-xl">
+                                    <img src="{{ url_for('static', filename=product.image) }}" 
+                                        alt="{{ product.name }}" 
+                                        class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
                                 </div>
+
                                 
                                 <div class="p-6">
                                     <h5 class="text-xl font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
@@ -250,6 +207,10 @@
                                             <span>Add to Cart</span>
                                         </button>
                                     </form>
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="w-full glass hover:bg-white/40 text-neutral-700 py-2 px-4 rounded-lg font-medium transition-all duration-200 hover-lift flex items-center justify-center space-x-2 text-sm">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View Details</span>
+                                    </a>
                                 </div>
                             </div>
                         {% endfor %}
@@ -265,15 +226,18 @@
                     <h3 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-4">
                         Complete <span class="gradient-text">Product</span> Catalog
                     </h3>
-                    <p class="text-lg text-neutral-600">Browse our full range of industrial pump parts and maintenance solutions</p>
+                   
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="product-list">
                     {% for product in products %}
                         <div class="glass rounded-2xl overflow-hidden hover-lift group product-item">
-                            <div class="aspect-w-16 aspect-h-12">
-                                <img src="{{ url_for('static', filename=product.image) }}" class="w-full h-40 object-cover object-center group-hover:scale-105 transition-transform duration-500" alt="{{ product.name }}">
+                           <div class="image-box w-full h-60 bg-gray-100 flex items-center justify-center overflow-hidden rounded-xl">
+                                <img src="{{ url_for('static', filename=product.image) }}" 
+                                    alt="{{ product.name }}" 
+                                    class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
                             </div>
+
                             
                             <div class="p-4">
                                 <h5 class="text-lg font-bold text-neutral-800 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors duration-200">{{ product.name }}</h5>
@@ -364,6 +328,32 @@
 
     
 </script>
+<script>
+let currentSlide = 0;
+
+function showSlide(index) {
+    const slider = document.getElementById("imageSlider");
+    const dots = document.querySelectorAll(".dot");
+    const totalSlides = slider.children.length;
+
+    if (index >= totalSlides) currentSlide = 0;
+    else if (index < 0) currentSlide = totalSlides - 1;
+    else currentSlide = index;
+
+    slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+    dots.forEach((dot, i) => {
+        dot.classList.toggle("bg-gray-400", i === currentSlide);
+        dot.classList.toggle("bg-gray-300", i !== currentSlide);
+    });
+}
+
+function nextSlide() { showSlide(currentSlide + 1); }
+function prevSlide() { showSlide(currentSlide - 1); }
+
+setInterval(nextSlide, 4000);
+</script>
+
 
 
 {% endblock %}
